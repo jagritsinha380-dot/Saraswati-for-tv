@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saraswati Fire TV v2 — Complete All-in-One Edition</title>
+  <link rel="icon" type="image/svg+xml" href="./saraswati_icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <style>
+    :root {
+      --bg: #070d1d; --panel: #0f1b38; --card: #16264d;
+      --accent: #fbbf24; --blue: #2563eb; --green: #10b981;
+      --rose: #e11d48; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+    .tv-app {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      width: 100vw; height: 100vh;
+      padding: 18px 22px; gap: 18px;
+    }
+    .tv-rail {
+      background: rgba(15, 27, 56, 0.94);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 22px; padding: 14px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+      overflow-y: auto;
+    }
+    .tv-brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 4px 6px 12px; margin-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .tv-brand img { width: 42px; height: 42px; border-radius: 12px; border: 2px solid rgba(251,191,36,0.75); }
+    .tv-brand-title { font-size: 16px; font-weight: 900; }
+    .tv-brand-sub { font-size: 10px; color: var(--accent); font-weight: 800; }
+    .nav-btn {
+      width: 100%; padding: 10px 12px; border-radius: 13px;
+      border: 2px solid transparent; background: transparent;
+      color: #cbd5e1; font-size: 13.5px; font-weight: 700;
+      text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .nav-btn.active { background: rgba(37,99,235,0.3); color: #fff; }
+    .rail-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 10px; color: var(--muted); text-align: center; line-height: 1.4; }
+    .tv-stage { overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 16px; }
+    .tv-stage::-webkit-scrollbar { width: 6px; }
+    .tv-stage::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+    .tv-focus:focus {
+      outline: none !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(251,191,36,0.4), 0 8px 20px rgba(0,0,0,0.45) !important;
+      transform: scale(1.025);
+      z-index: 4;
+    }
+    .hero {
+      background: linear-gradient(120deg, #0b1633 0%, #172554 55%, #1d4ed8 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; padding: 20px 26px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .hero-tag { display: inline-block; background: rgba(251,191,36,0.2); color: var(--accent); padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+    .hero h1 { font-size: 26px; font-weight: 900; margin: 8px 0 5px; }
+    .hero p { font-size: 13.5px; color: #dbeafe; max-width: 560px; line-height: 1.4; }
+    .hero-founder { width: 120px; height: 150px; object-fit: cover; object-position: top; border-radius: 16px; border: 3px solid rgba(251,191,36,0.75); flex-shrink: 0; }
+    .btn { padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 800; border: 2px solid transparent; cursor: pointer; color: #fff; background: rgba(255,255,255,0.12); }
+    .btn-gold { background: var(--accent); color: #0b1120; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .sec-title { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 18px; padding: 14px; text-align: left; color: #fff; cursor: pointer;
+    }
+    .panel { background: var(--panel); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 18px; }
+    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .badge.gold { background: rgba(251,191,36,0.2); color: var(--accent); }
+    .badge.green { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+    .badge.rose { background: rgba(225,29,72,0.28); color: #fda4af; }
+    .inp { width: 100%; padding: 9px 12px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; font-size: 13px; }
+    .inp::placeholder { color: #94a3b8; }
+    .hidden { display: none !important; }
+    .stat-num { font-size: 26px; font-weight: 900; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: #cbd5e1; font-weight: 700; }
+    .player-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(3,7,18,0.96); display: grid; grid-template-columns: 1fr 310px; gap: 16px; padding: 20px; }
+    .player-main { display: flex; flex-direction: column; gap: 10px; }
+    .player-frame { flex: 1; width: 100%; border-radius: 16px; border: 2px solid rgba(251,191,36,0.5); background: #000; }
+    .player-chat { background: var(--panel); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(255,255,255,0.1); }
+    .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+    .msg-ai { background: rgba(255,255,255,0.09); padding: 8px 10px; border-radius: 10px; }
+    .msg-user { background: var(--blue); padding: 8px 10px; border-radius: 10px; align-self: flex-end; }
+    .bar-bg { width: 100%; height: 10px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div class="tv-app">
+    <aside class="tv-rail">
+      <div class="tv-brand">
+        <img src="./saraswati_icon_192.png" alt="SS" />
+        <div>
+          <div class="tv-brand-title">Saraswati</div>
+          <div class="tv-brand-sub">FIRE TV v2 FULL</div>
+        </div>
+      </div>
+      <button class="nav-btn tv-focus active" data-view="home">🏠 Home</button>
+      <button class="nav-btn tv-focus" data-view="lectures">🎬 Lectures</button>
+      <button class="nav-btn tv-focus" data-view="pyq">📄 PYQ &amp; Tests</button>
+      <button class="nav-btn tv-focus" data-view="ai">🤖 AI Guru</button>
+      <button class="nav-btn tv-focus" data-view="tools">📚 Study Tools</button>
+      <button class="nav-btn tv-focus" data-view="teacher">👨‍🏫 Teacher</button>
+      <button class="nav-btn tv-focus" data-view="kit">🎒 Royal Kit</button>
+      <button class="nav-btn tv-focus" data-view="analytics">📊 Analytics</button>
+      <div class="rail-footer">
+        Arrows • OK • BACK<br/>
+        <strong style="color:#fbbf24;">© 2026 Ansh Kumar Sinha</strong>
+      </div>
+    </aside>
+
+    <main class="tv-stage">
+      <!-- HOME -->
+      <section id="tv-home">
+        <div class="hero">
+          <div>
+            <span class="hero-tag">All-in-One Free EdTech • Class 6th–12th</span>
+            <h1>Namaste! Saraswati TV par Padhai Karein</h1>
+            <p>Long Lectures + Live AI Co-Pilot + UP Board 10-Yr PYQ + Anti-Cheat Mock Test + Digital Books + Flashcards + Teacher Studio + Royal Kit — sab ek TV app mein!</p>
+            <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+              <button class="btn btn-gold tv-focus" data-jump="lectures">▶ Watch Lectures</button>
+              <button class="btn btn-blue tv-focus" data-jump="pyq">⚡ UP Board PYQ Test</button>
+              <button class="btn tv-focus" data-jump="teacher">👨‍🏫 Teacher Studio</button>
+              <button class="btn tv-focus" data-jump="kit">🛒 Royal Kit</button>
+            </div>
+          </div>
+          <img src="./saraswati_founder_hero.jpg" alt="Ansh Kumar Sinha" class="hero-founder" />
+        </div>
+
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="panel"><div class="stat-lbl">XP Points</div><div id="homeXp" class="stat-num">120</div></div>
+          <div class="panel"><div class="stat-lbl">Mock Score Best</div><div id="homeBest" class="stat-num">0%</div></div>
+          <div class="panel"><div class="stat-lbl">Galti Diary</div><div id="homeGalti" class="stat-num">0</div></div>
+          <div class="panel"><div class="stat-lbl">Teacher Lectures</div><div id="homeTchCount" class="stat-num">0</div></div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="sec-title">6 Saraswati Batches</div>
+          <div class="grid-3">
+            <button class="card tv-focus" data-search="Class 8 Maths Science full chapter one shot" data-label="Saraswati Prarambh"><span class="badge">Class 6–8</span><div class="card-title">Saraswati Prarambh</div><div class="card-sub">Strong NCERT basics</div></button>
+            <button class="card tv-focus" data-search="Class 10 Science full chapter one shot UP Board" data-label="Saraswati Vidya"><span class="badge gold">Class 9–10</span><div class="card-title">Saraswati Vidya</div><div class="card-sub">Board Topper One-Shots</div></button>
+            <button class="card tv-focus" data-search="Class 11 Physics full chapter one shot" data-label="Saraswati 2.0"><span class="badge green">Class 11–12</span><div class="card-title">Saraswati 2.0</div><div class="card-sub">PCM / PCB Board + JEE/NEET</div></button>
+            <button class="card tv-focus" data-search="JEE Mains Physics one shot full chapter" data-label="Saraswati Shikhar"><span class="badge">JEE</span><div class="card-title">Saraswati Shikhar</div><div class="card-sub">Deep numericals</div></button>
+            <button class="card tv-focus" data-search="NEET Biology full chapter one shot" data-label="Saraswati Arogya"><span class="badge green">NEET</span><div class="card-title">Saraswati Arogya</div><div class="card-sub">NCERT line-by-line</div></button>
+            <button class="card tv-focus" data-search="Class 12 Physics revision maha marathon" data-label="Saraswati Prayas"><span class="badge gold">Revision</span><div class="card-title">Saraswati Prayas</div><div class="card-sub">Maha Marathon series</div></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LECTURES -->
+      <section id="tv-lectures" class="hidden">
+        <div class="sec-title">Long Lectures (with Side-Panel Live AI Co-Pilot)</div>
+        <div id="tvLecturesGrid" class="grid-3"></div>
+        <div id="tvTchFeedWrap" class="hidden" style="margin-top:16px;">
+          <div class="sec-title">Teacher Uploaded &amp; Live Classes</div>
+          <div id="tvTchFeedGrid" class="grid-3"></div>
+        </div>
+      </section>
+
+      <!-- PYQ & MOCK TEST -->
+      <section id="tv-pyq" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="sec-title" style="margin:0;">UP Board 10-Yr PYQ (2017–2026) &amp; Mixed Mock Test</div>
+          <span class="badge rose" style="margin:0;">🔒 Anti-Cheat ON</span>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;" id="tvPyqYearChips"></div>
+        <div id="tvQuizBox" class="panel"></div>
+      </section>
+
+      <!-- AI GURU -->
+      <section id="tv-ai" class="hidden">
+        <div class="sec-title">Saraswati AI Guru (Study Doubts + App Guide)</div>
+        <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn tv-focus" data-ai-q="Ohm's law formula aur example batao">⚡ Ohm's Law</button>
+            <button class="btn tv-focus" data-ai-q="Newton's 3 laws samjhao">📘 Newton's Laws</button>
+            <button class="btn tv-focus" data-ai-q="Quadratic formula aur discriminant kya hai?">📐 Quadratic</button>
+            <button class="btn tv-focus" data-ai-q="Photosynthesis equation batao">🌿 Photosynthesis</button>
+            <button class="btn btn-gold tv-focus" data-ai-q="App guide">❓ App Guide</button>
+          </div>
+          <div id="tvAiLog" class="chat-log" style="min-height:200px; max-height:280px; background:rgba(0,0,0,0.22); padding:12px; border-radius:14px;"></div>
+          <div style="display:flex; gap:10px;">
+            <input id="tvAiInput" class="inp tv-focus" placeholder="Doubt ya API key/app question likhein..." />
+            <button id="tvAiSend" class="btn btn-gold tv-focus">Ask</button>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <input id="tvGeminiKey" class="inp tv-focus" placeholder="Optional: Free Gemini API Key (aistudio.google.com/apikey)" />
+            <button id="tvSaveKey" class="btn btn-blue tv-focus">Save Key</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDY TOOLS (Books, CatchUp, Flashcards, Galti Diary) -->
+      <section id="tv-tools" class="hidden">
+        <div class="sec-title">Smart Study Tools</div>
+        <div class="grid-2">
+          <!-- Concept Lab Flashcards -->
+          <div class="panel" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between;">
+              <span class="badge gold">Concept Lab Flashcards</span>
+              <span id="tvFcCount" class="stat-lbl">1 / 5</span>
+            </div>
+            <div id="tvFcBody" style="min-height:110px; line-height:1.5; font-size:13.5px;"></div>
+            <div style="display:flex; gap:10px;">
+              <button id="tvFcPrev" class="btn tv-focus">← Prev</button>
+              <button id="tvFcNext" class="btn btn-gold tv-focus">Next (+10 XP) →</button>
+            </div>
+          </div>
+          <!-- Digital NCERT & CatchUp -->
+          <div class="panel" style="display:flex; flex-direction:column; gap:10px;">
+            <span class="badge green">Digital NCERT Books &amp; CatchUp</span>
+            <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+              Official Class 6–12 NCERT Textbooks: <strong>ncert.nic.in/textbook.php</strong><br/>
+              UPMSP Official Model Papers: <strong>upmsp.edu.in/Board_ModelPaper.aspx</strong>
+            </p>
+            <div id="tvCatchupList" style="font-size:12.5px; color:#e2e8f0; line-height:1.6;">
+              <div>☐ Day 1: Physics — Laws of Motion One-Shot</div>
+              <div>☐ Day 2: Chemistry — Mole Concept Numericals</div>
+              <div>☐ Day 3: Maths — Trigonometry + PYQ Test</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:14px;">
+          <div class="sec-title" style="font-size:16px;">📕 Galti Diary (Galat hue Test Sawaal)</div>
+          <div id="tvGaltiList" style="font-size:12.5px; color:#cbd5e1; line-height:1.5;">Abhi koi galti save nahi hai — PYQ Quiz try karein!</div>
+        </div>
+      </section>
+
+      <!-- TEACHER STUDIO -->
+      <section id="tv-teacher" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="sec-title" style="margin:0;">👨‍🏫 Teacher Studio (Big Screen)</div>
+          <span id="tvTchVerified" class="badge rose">Unverified (₹1 UPI)</span>
+        </div>
+        <div class="grid-2">
+          <div class="panel" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="card-title">Upload Lecture &amp; Go Live</div>
+            <input id="tvTchName" class="inp tv-focus" placeholder="Teacher Name" value="Ansh Sir" />
+            <input id="tvTchQual" class="inp tv-focus" placeholder="Qualifications (e.g. M.Sc / B.Tech)" />
+            <input id="tvTchTitle" class="inp tv-focus" placeholder="Lecture Title" />
+            <input id="tvTchStream" class="inp tv-focus" placeholder="Stream (PCM / PCB / Class 6-10)" value="PCM" />
+            <div style="display:flex; gap:8px;">
+              <button id="tvTchUploadBtn" class="btn btn-blue tv-focus">Publish Free</button>
+              <button id="tvTchBoostBtn" class="btn btn-gold tv-focus">+1K Views Test</button>
+            </div>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-top:4px;">
+              ₹1 Verification UPI: <strong style="color:#fbbf24;">Anshkumarsinha97@okhdfcbank</strong>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input id="tvTchUtr" class="inp tv-focus" placeholder="Enter 12-digit UTR after ₹1" />
+              <button id="tvTchVerifyBtn" class="btn btn-green tv-focus">Verify</button>
+            </div>
+          </div>
+          <div class="panel" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-title">🤝 Brand Collabs (1K → 1 Lakh Views)</div>
+            <div class="stat-lbl" id="tvTchCollabTxt">0 / 1,000 Views</div>
+            <div class="bar-bg"><div id="tvTchCollabBar" class="bar-fill" style="width:0%;"></div></div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.6;">
+              • 1,000 Views → ₹1,500 + Free Kit<br/>
+              • 2,000 Views → ₹4,000 / Month<br/>
+              • 10,000 Views → ₹12,000 / Video<br/>
+              • 20,000 Views → ₹25,000 / Campaign<br/>
+              • 1,00,000 Views → ₹1,00,000+ Contract
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROYAL KIT -->
+      <section id="tv-kit" class="hidden">
+        <div class="sec-title">Buy Official Saraswati Royal Student Kit</div>
+        <div class="panel" style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center;">
+          <img src="./saraswati_student_kit.jpg" alt="Royal Kit" style="width:100%; border-radius:16px; border:2px solid rgba(255,255,255,0.12);" />
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <span class="badge gold">Royal Blue • White • Gold</span>
+            <h2 style="font-size:22px; font-weight:900;">₹499 • ₹799 • ₹1,299</h2>
+            <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+              • T-Shirt Only (SG Logo + Maa Saraswati Badge): <strong>₹499</strong><br/>
+              • Starter Pack (T-Shirt + 2 Notebooks + Pen + Stickers): <strong>₹799</strong><br/>
+              • Complete Royal Kit (+ Backpack + Bottle + ID Card): <strong>₹1,299</strong>
+            </p>
+            <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:14px; font-size:13px; line-height:1.6;">
+              <strong>📲 WhatsApp Order:</strong> +91 9305977334<br/>
+              <strong>💳 UPI ID:</strong> Anshkumarsinha97@okhdfcbank
+            </div>
+            <img src="./saraswati_sg_logo.jpg" alt="SG Logo" style="width:70px; height:70px; border-radius:14px; background:#fff;" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="tv-analytics" class="hidden">
+        <div class="sec-title">Student &amp; Channel Analytics</div>
+        <div class="grid-4">
+          <div class="panel"><div class="stat-lbl">Total XP</div><div id="anXp" class="stat-num">120</div></div>
+          <div class="panel"><div class="stat-lbl">Tests Taken</div><div id="anTests" class="stat-num">0</div></div>
+          <div class="panel"><div class="stat-lbl">Best Score</div><div id="anBest" class="stat-num">0%</div></div>
+          <div class="panel"><div class="stat-lbl">Saved Mistakes</div><div id="anGalti" class="stat-num">0</div></div>
+        </div>
+        <div class="panel" style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:13px; color:#cbd5e1;">Sab progress aapke TV / Browser storage mein safe rehti hai.</div>
+          <button id="tvResetBtn" class="btn btn-rose tv-focus">Reset Local Data</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Big-Screen Video Player + Side Live AI Co-Pilot -->
+  <div id="tvPlayerOverlay" class="player-overlay hidden">
+    <div class="player-main">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div id="tvPlayerTitle" style="font-size:18px; font-weight:900;">Playing Lecture</div>
+        <button id="tvPlayerClose" class="btn btn-gold tv-focus">↩ Close (BACK)</button>
+      </div>
+      <iframe id="tvPlayerFrame" class="player-frame" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+    <div class="player-chat">
+      <div style="font-size:14px; font-weight:900; color:#fbbf24;">🤖 Live Video AI Co-Pilot</div>
+      <div id="tvCopilotLog" class="chat-log"><div class="msg-ai">Class dekhte hue yahin se koi bhi doubt poochhein!</div></div>
+      <div style="display:flex; gap:6px;">
+        <input id="tvCopilotInp" class="inp tv-focus" placeholder="Ask live doubt..." />
+        <button id="tvCopilotSend" class="btn btn-gold tv-focus">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initSaraswatiFireTvV2() {
+      const KEY = 'saraswati_tv2_state';
+      const state = Object.assign({
+        xp: 120, tests: 0, best: 0, geminiKey: '', galti: [],
+        tchVerified: false, tchLectures: []
+      }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+      const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+      const LECTURES = [
+        { title: 'Laws of Motion (One-Shot)', sub: 'Class 11 Physics', tag: 'Physics', url: 'https://www.youtube.com/embed?listType=search&list=Class+11+Laws+of+Motion+one+shot' },
+        { title: 'Electricity & Ohm Law', sub: 'Class 10 Science', tag: 'Science', url: 'https://www.youtube.com/embed?listType=search&list=Class+10+Electricity+one+shot' },
+        { title: 'Electrostatics Part 1', sub: 'Class 12 Physics', tag: 'Physics', url: 'https://www.youtube.com/embed?listType=search&list=Class+12+Electrostatics+one+shot' },
+        { title: 'Mole Concept Numericals', sub: 'Class 11 Chemistry', tag: 'Chemistry', url: 'https://www.youtube.com/embed?listType=search&list=Mole+Concept+Class+11+one+shot' },
+        { title: 'Trigonometry Full Chapter', sub: 'Class 10/11 Maths', tag: 'Maths', url: 'https://www.youtube.com/embed?listType=search&list=Trigonometry+one+shot' },
+        { title: 'Photosynthesis & Cell', sub: 'Biology NCERT', tag: 'Biology', url: 'https://www.youtube.com/embed?listType=search&list=Photosynthesis+NCERT+one+shot' }
+      ];
+
+      const QUIZ = [
+        { q: 'Ohm ke niyam ke anusar constant T par V aur I ka relation?', opts: ['V = I × R', 'V = I / R', 'V = R / I', 'I = V × R'], ans: 0, yr: '2024' },
+        { q: 'Dimension formula [M L T⁻²] kis quantity ka hai?', opts: ['Force (Bal)', 'Work', 'Power', 'Velocity'], ans: 0, yr: '2025' },
+        { q: 'sin²θ + cos²θ ka maan hamesha hota hai:', opts: ['1', '0', '2', '-1'], ans: 0, yr: '2024' },
+        { q: 'Avogadro number (Nₐ) kitna hota hai?', opts: ['6.022 × 10²³', '3 × 10⁸', '9.8 × 10²³', '6.022 × 10²²'], ans: 0, yr: '2023' },
+        { q: 'Cell ka Powerhouse kise kehte hain?', opts: ['Mitochondria', 'Nucleus', 'Ribosome', 'Vacuole'], ans: 0, yr: '2022' }
+      ];
+
+      const CARDS = [
+        { t: "Ohm's Law", b: "V = I × R  |  Power P = V·I = I²R = V²/R. Example: 220V par 2A ⇒ R = 110 Ω." },
+        { t: "Newton's 2nd Law", b: "F = m × a = dp/dt. Example: 5 kg × 2 m/s² = 10 N." },
+        { t: "Mole Concept", b: "n = Mass / Molar Mass = V(STP)/22.4L = N/Nₐ." },
+        { t: "Quadratic Formula", b: "x = (-b ± √(b² - 4ac)) / 2a. D = 0 ⇒ Equal roots." },
+        { t: "Trigonometry Master", b: "sin²θ + cos²θ = 1  |  1 + tan²θ = sec²θ  |  1 + cot²θ = cosec²θ." }
+      ];
+
+      const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
+      async function askAi(q) {
+        const lq = q.toLowerCase();
+        if (lq.includes('ohm')) return "Ohm's Law: V = I × R. Constant temperature par voltage current ke directly proportional hota hai.";
+        if (lq.includes('newton')) return "Newton's Laws: (1) Inertia, (2) F = ma, (3) Har action ka equal & opposite reaction.";
+        if (lq.includes('quadratic')) return "Quadratic: x = (-b ± √(b² - 4ac)) / 2a. Discriminant D = b² - 4ac.";
+        if (lq.includes('photosynth')) return "Photosynthesis: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (Sunlight + Chlorophyll).";
+        if (lq.includes('app guide')) return "Left rail se Home, Lectures, PYQ & Tests, AI Guru, Study Tools, Teacher Studio, Royal Kit aur Analytics kholein. Arrows + OK + BACK use karein!";
+        if (state.geminiKey) {
+          for (const m of GEMINI_MODELS) {
+            try {
+              const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: `Short clear Hinglish tutor answer (max 4 lines): ${q}` }] }] })
+              });
+              const d = await r.json();
+              const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (txt) return txt;
+            } catch (e) {}
+          }
+        }
+        return "Live AI ke liye AI Guru tab mein free Gemini API key (aistudio.google.com/apikey) save karein!";
+      }
+
+      function syncStats() {
+        document.getElementById('homeXp').textContent = state.xp;
+        document.getElementById('homeBest').textContent = state.best + '%';
+        document.getElementById('homeGalti').textContent = state.galti.length;
+        document.getElementById('homeTchCount').textContent = state.tchLectures.length;
+        document.getElementById('anXp').textContent = state.xp;
+        document.getElementById('anTests').textContent = state.tests;
+        document.getElementById('anBest').textContent = state.best + '%';
+        document.getElementById('anGalti').textContent = state.galti.length;
+        const gl = document.getElementById('tvGaltiList');
+        gl.innerHTML = state.galti.length ? state.galti.map(x => `<div>• ${x}</div>`).join('') : 'Abhi koi galti save nahi hai — PYQ Quiz try karein!';
+        const tv = document.getElementById('tvTchVerified');
+        tv.textContent = state.tchVerified ? 'VERIFIED ✓' : 'Unverified (₹1 UPI)';
+        tv.className = state.tchVerified ? 'badge green' : 'badge rose';
+        const totalV = state.tchLectures.reduce((s, x) => s + (x.views || 0), 0);
+        const nextT = [1000,2000,10000,20000,100000].find(v => totalV < v) || 100000;
+        document.getElementById('tvTchCollabTxt').textContent = `${totalV.toLocaleString()} / ${nextT.toLocaleString()} Views`;
+        document.getElementById('tvTchCollabBar').style.width = `${Math.min(100, Math.round(totalV / nextT * 100))}%`;
+        const wrap = document.getElementById('tvTchFeedWrap');
+        const grid = document.getElementById('tvTchFeedGrid');
+        wrap.classList.toggle('hidden', state.tchLectures.length === 0);
+        grid.innerHTML = state.tchLectures.map((l, i) => `<button class="card tv-focus" data-tf="${i}"><span class="badge green">${l.stream || 'LIVE'}</span><div class="card-title">${l.title}</div><div class="card-sub">By ${l.name} • 👁 ${l.views}</div></button>`).join('');
+        grid.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
+          const lec = state.tchLectures[Number(b.dataset.tf)];
+          lec.views++; save(); syncStats();
+          openPlayer(lec.title, 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(lec.title));
+        }));
+      }
+
+      // Render Lectures
+      document.getElementById('tvLecturesGrid').innerHTML = LECTURES.map((l, i) => `<button class="card tv-focus" data-l="${i}"><span class="badge">${l.tag}</span><div class="card-title">${l.title}</div><div class="card-sub">${l.sub}</div></button>`).join('');
+      document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { const it = LECTURES[Number(b.dataset.l)]; openPlayer(it.title, it.url); }));
+
+      // Year Chips
+      document.getElementById('tvPyqYearChips').innerHTML = [2026,2025,2024,2023,2022,2021,2020,2019,2018,2017].map(y => `<button class="btn tv-focus" data-yr="${y}">${y}</button>`).join('');
+      document.querySelectorAll('[data-yr]').forEach(b => b.addEventListener('click', () => { qIdx = 0; qScore = 0; renderQuiz(); }));
+
+      // Quiz + Anti-Cheat
+      let qIdx = 0, qScore = 0, qActive = false;
+      function finishQuiz(cheated) {
+        qActive = false;
+        const pct = Math.round((qScore / QUIZ.length) * 100);
+        state.tests++; if (pct > state.best) state.best = pct; state.xp += qScore * 10; save(); syncStats();
+        document.getElementById('tvQuizBox').innerHTML = `<div style="text-align:center; padding:18px;">
+          <span class="badge ${cheated?'rose':'gold'}">${cheated?'🚫 Auto-Submit • Left Exam':'🎉 Completed'}</span>
+          <h2 style="font-size:32px; font-weight:900; margin:8px 0;">${qScore} / ${QUIZ.length} (${pct}%)</h2>
+          <button id="tvRetryQ" class="btn btn-gold tv-focus">🔄 Start New Test</button></div>`;
+        document.getElementById('tvRetryQ').addEventListener('click', () => { qIdx = 0; qScore = 0; renderQuiz(); });
+      }
+      function renderQuiz() {
+        qActive = true;
+        if (qIdx >= QUIZ.length) { finishQuiz(false); return; }
+        const q = QUIZ[qIdx];
+        const box = document.getElementById('tvQuizBox');
+        box.innerHTML = `<span class="badge gold">UP Board ${q.yr} • Q${qIdx+1}/${QUIZ.length}</span>
+          <h3 style="font-size:20px; font-weight:900; margin:8px 0 14px;">${q.q}</h3>
+          <div class="grid-2">${q.opts.map((o,i)=>`<button class="card tv-focus" data-oi="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+        box.querySelectorAll('[data-oi]').forEach(btn => btn.addEventListener('click', () => {
+          if (Number(btn.dataset.oi) === q.ans) qScore++;
+          else if (!state.galti.includes(q.q)) state.galti.push(q.q);
+          qIdx++; renderQuiz();
+        }));
+      }
+      renderQuiz();
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && qActive && !document.getElementById('tv-pyq').classList.contains('hidden')) finishQuiz(true);
+      });
+
+      // Flashcards
+      let fc = 0;
+      function renderFc() {
+        document.getElementById('tvFcCount').textContent = `${fc + 1} / ${CARDS.length}`;
+        document.getElementById('tvFcBody').innerHTML = `<div style="font-size:17px; font-weight:900; color:#fbbf24; margin-bottom:6px;">${CARDS[fc].t}</div><div>${CARDS[fc].b}</div>`;
+      }
+      renderFc();
+      document.getElementById('tvFcPrev').addEventListener('click', () => { fc = (fc - 1 + CARDS.length) % CARDS.length; renderFc(); });
+      document.getElementById('tvFcNext').addEventListener('click', () => { fc = (fc + 1) % CARDS.length; state.xp += 10; save(); syncStats(); renderFc(); });
+
+      // AI Guru
+      function pushAi(logId, who, txt) {
+        const log = document.getElementById(logId);
+        const d = document.createElement('div');
+        d.className = who === 'user' ? 'msg-user' : 'msg-ai';
+        d.textContent = txt;
+        log.appendChild(d); log.scrollTop = log.scrollHeight;
+      }
+      document.querySelectorAll('[data-ai-q]').forEach(b => b.addEventListener('click', async () => {
+        pushAi('tvAiLog', 'user', b.dataset.aiQ);
+        pushAi('tvAiLog', 'ai', await askAi(b.dataset.aiQ));
+      }));
+      document.getElementById('tvAiSend').addEventListener('click', async () => {
+        const inp = document.getElementById('tvAiInput'); const q = inp.value.trim(); if (!q) return; inp.value = '';
+        pushAi('tvAiLog', 'user', q); pushAi('tvAiLog', 'ai', await askAi(q));
+      });
+      document.getElementById('tvGeminiKey').value = state.geminiKey || '';
+      document.getElementById('tvSaveKey').addEventListener('click', () => {
+        state.geminiKey = document.getElementById('tvGeminiKey').value.trim(); save();
+        pushAi('tvAiLog', 'ai', state.geminiKey ? 'Gemini API Key saved!' : 'Key cleared.');
+      });
+
+      // Teacher Studio
+      document.getElementById('tvTchVerifyBtn').addEventListener('click', () => {
+        const u = document.getElementById('tvTchUtr').value.trim();
+        if (u.length < 8) return;
+        state.tchVerified = true; save(); syncStats();
+      });
+      document.getElementById('tvTchUploadBtn').addEventListener('click', () => {
+        if (!state.tchVerified) { alert('Pehle ₹1 UPI UTR enter karke Verify karein.'); return; }
+        const t = document.getElementById('tvTchTitle').value.trim(); if (!t) return;
+        state.tchLectures.unshift({ title: t, name: document.getElementById('tvTchName').value.trim() || 'Educator', stream: document.getElementById('tvTchStream').value.trim(), views: 1 });
+        document.getElementById('tvTchTitle').value = ''; save(); syncStats();
+      });
+      document.getElementById('tvTchBoostBtn').addEventListener('click', () => {
+        if (!state.tchLectures.length) state.tchLectures.push({ title: 'Demo Physics Class', name: 'Ansh Sir', stream: 'PCM', views: 0 });
+        state.tchLectures[0].views += 1000; save(); syncStats();
+      });
+      document.getElementById('tvResetBtn').addEventListener('click', () => {
+        localStorage.removeItem(KEY); location.reload();
+      });
+
+      // Navigation & Player
+      function showView(v) {
+        ['home','lectures','pyq','ai','tools','teacher','kit','analytics'].forEach(id => {
+          document.getElementById('tv-' + id)?.classList.toggle('hidden', id !== v);
+        });
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+      document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => showView(b.dataset.jump)));
+      document.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => openPlayer(b.dataset.label, 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(b.dataset.search))));
+
+      const overlay = document.getElementById('tvPlayerOverlay');
+      const frame = document.getElementById('tvPlayerFrame');
+      function openPlayer(title, url) {
+        document.getElementById('tvPlayerTitle').textContent = title;
+        frame.src = url; overlay.classList.remove('hidden');
+        setTimeout(() => document.getElementById('tvPlayerClose').focus(), 80);
+      }
+      function closePlayer() { frame.src = ''; overlay.classList.add('hidden'); }
+      document.getElementById('tvPlayerClose').addEventListener('click', closePlayer);
+      document.getElementById('tvCopilotSend').addEventListener('click', async () => {
+        const inp = document.getElementById('tvCopilotInp'); const q = inp.value.trim(); if (!q) return; inp.value = '';
+        pushAi('tvCopilotLog', 'user', q); pushAi('tvCopilotLog', 'ai', await askAi(q));
+      });
+
+      // D-Pad Remote Spatial Navigation
+      function getFocusables() {
+        if (!overlay.classList.contains('hidden')) return Array.from(overlay.querySelectorAll('.tv-focus'));
+        return Array.from(document.querySelectorAll('.tv-focus')).filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && !el.closest('.hidden');
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+          if (document.activeElement?.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+          e.preventDefault();
+          const list = getFocusables(); const cur = document.activeElement;
+          if (!list.includes(cur)) { list[0]?.focus(); return; }
+          const cr = cur.getBoundingClientRect(), cx = cr.left + cr.width/2, cy = cr.top + cr.height/2;
+          const dir = e.key.replace('Arrow','').toLowerCase();
+          let best = null, bs = Infinity;
+          for (const el of list) {
+            if (el === cur) continue;
+            const r = el.getBoundingClientRect(), dx = r.left+r.width/2-cx, dy = r.top+r.height/2-cy;
+            if ((dir==='right'&&dx<=8)||(dir==='left'&&dx>=-8)||(dir==='down'&&dy<=8)||(dir==='up'&&dy>=-8)) continue;
+            const sc = ((dir==='left'||dir==='right')?Math.abs(dx)+Math.abs(dy)*2.2:Math.abs(dy)+Math.abs(dx)*2.2);
+            if (sc < bs) { bs = sc; best = el; }
+          }
+          if (best) best.focus();
+        } else if (e.key === 'Escape' || (e.key === 'Backspace' && document.activeElement?.tagName !== 'INPUT')) {
+          e.preventDefault();
+          if (!overlay.classList.contains('hidden')) closePlayer();
+          else showView('home');
+        }
+      });
+
+      syncStats();
+      setTimeout(() => document.querySelector('.nav-btn')?.focus(), 100);
+    })();
+  </script>
+</body>
+</html>
