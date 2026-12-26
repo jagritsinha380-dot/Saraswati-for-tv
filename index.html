@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saraswati Fire TV v2 — Complete All-in-One Edition</title>
+  <title>Saraswati Fire TV v3 — Video Fixed Edition</title>
   <link rel="icon" type="image/svg+xml" href="./saraswati_icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0b1120" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <style>
     :root {
       --bg: #070d1d; --panel: #0f1b38; --card: #16264d;
@@ -330,11 +331,14 @@
   <!-- Big-Screen Video Player + Side Live AI Co-Pilot -->
   <div id="tvPlayerOverlay" class="player-overlay hidden">
     <div class="player-main">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <div id="tvPlayerTitle" style="font-size:18px; font-weight:900;">Playing Lecture</div>
-        <button id="tvPlayerClose" class="btn btn-gold tv-focus">↩ Close (BACK)</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a id="tvPlayerYtLink" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="btn tv-focus" style="text-decoration:none; background:#dc2626; color:#fff;">▶ Open in YouTube</a>
+          <button id="tvPlayerClose" class="btn btn-gold tv-focus">↩ Close (BACK)</button>
+        </div>
       </div>
-      <iframe id="tvPlayerFrame" class="player-frame" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+      <iframe id="tvPlayerFrame" class="player-frame" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" frameborder="0"></iframe>
     </div>
     <div class="player-chat">
       <div style="font-size:14px; font-weight:900; color:#fbbf24;">🤖 Live Video AI Co-Pilot</div>
@@ -356,13 +360,31 @@
       const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
       const LECTURES = [
-        { title: 'Laws of Motion (One-Shot)', sub: 'Class 11 Physics', tag: 'Physics', url: 'https://www.youtube.com/embed?listType=search&list=Class+11+Laws+of+Motion+one+shot' },
-        { title: 'Electricity & Ohm Law', sub: 'Class 10 Science', tag: 'Science', url: 'https://www.youtube.com/embed?listType=search&list=Class+10+Electricity+one+shot' },
-        { title: 'Electrostatics Part 1', sub: 'Class 12 Physics', tag: 'Physics', url: 'https://www.youtube.com/embed?listType=search&list=Class+12+Electrostatics+one+shot' },
-        { title: 'Mole Concept Numericals', sub: 'Class 11 Chemistry', tag: 'Chemistry', url: 'https://www.youtube.com/embed?listType=search&list=Mole+Concept+Class+11+one+shot' },
-        { title: 'Trigonometry Full Chapter', sub: 'Class 10/11 Maths', tag: 'Maths', url: 'https://www.youtube.com/embed?listType=search&list=Trigonometry+one+shot' },
-        { title: 'Photosynthesis & Cell', sub: 'Biology NCERT', tag: 'Biology', url: 'https://www.youtube.com/embed?listType=search&list=Photosynthesis+NCERT+one+shot' }
+        { title: 'Laws of Motion (One-Shot)', sub: 'Class 11 Physics', tag: 'Physics', vid: '8THKAHMMwY8' },
+        { title: 'Electricity & Ohm Law', sub: 'Class 10 Science', tag: 'Science', vid: 'S_ihSpnNhXU' },
+        { title: 'Electrostatics Part 1', sub: 'Class 12 Physics', tag: 'Physics', vid: '8ERZc2zibJI' },
+        { title: 'Mole Concept Numericals', sub: 'Class 11 Chemistry', tag: 'Chemistry', vid: 'g50vTY3ot_M' },
+        { title: 'Trigonometry Full Chapter', sub: 'Class 10/11 Maths', tag: 'Maths', vid: 'Q6YUTgL5MpI' },
+        { title: 'Photosynthesis & Cell', sub: 'Biology NCERT', tag: 'Biology', vid: '8pARJFHbL0o' }
       ];
+      const BATCH_VIDS = {
+        'Saraswati Prarambh': 'Mv2tDOGsbyw',
+        'Saraswati Vidya': 'S_ihSpnNhXU',
+        'Saraswati 2.0': '8THKAHMMwY8',
+        'Saraswati Shikhar': 'YzxUZzMrlfQ',
+        'Saraswati Arogya': '8pARJFHbL0o',
+        'Saraswati Prayas': 'bplDwHQXspQ'
+      };
+      function extractYtId(input) {
+        if (!input) return '';
+        const s = String(input).trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+        const m = s.match(/(?:v=|\/embed\/|youtu\.be\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : '';
+      }
+      function ytEmbedUrl(vid) {
+        return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&rel=0&playsinline=1';
+      }
 
       const QUIZ = [
         { q: 'Ohm ke niyam ke anusar constant T par V aur I ka relation?', opts: ['V = I × R', 'V = I / R', 'V = R / I', 'I = V × R'], ans: 0, yr: '2024' },
@@ -429,13 +451,13 @@
         grid.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
           const lec = state.tchLectures[Number(b.dataset.tf)];
           lec.views++; save(); syncStats();
-          openPlayer(lec.title, 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(lec.title));
+          const vid = extractYtId(lec.vid || lec.url || ''); openPlayer(lec.title, vid || '8THKAHMMwY8', lec.title);
         }));
       }
 
       // Render Lectures
       document.getElementById('tvLecturesGrid').innerHTML = LECTURES.map((l, i) => `<button class="card tv-focus" data-l="${i}"><span class="badge">${l.tag}</span><div class="card-title">${l.title}</div><div class="card-sub">${l.sub}</div></button>`).join('');
-      document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { const it = LECTURES[Number(b.dataset.l)]; openPlayer(it.title, it.url); }));
+      document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { const it = LECTURES[Number(b.dataset.l)]; openPlayer(it.title, it.vid, it.title); }));
 
       // Year Chips
       document.getElementById('tvPyqYearChips').innerHTML = [2026,2025,2024,2023,2022,2021,2020,2019,2018,2017].map(y => `<button class="btn tv-focus" data-yr="${y}">${y}</button>`).join('');
@@ -533,13 +555,22 @@
       }
       document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
       document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => showView(b.dataset.jump)));
-      document.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => openPlayer(b.dataset.label, 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(b.dataset.search))));
+      document.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => openPlayer(b.dataset.label, BATCH_VIDS[b.dataset.label] || '8THKAHMMwY8', b.dataset.search)));
 
       const overlay = document.getElementById('tvPlayerOverlay');
       const frame = document.getElementById('tvPlayerFrame');
-      function openPlayer(title, url) {
+      function openPlayer(title, vidOrUrl, fallbackQuery) {
         document.getElementById('tvPlayerTitle').textContent = title;
-        frame.src = url; overlay.classList.remove('hidden');
+        const vid = extractYtId(vidOrUrl);
+        const ytBtn = document.getElementById('tvPlayerYtLink');
+        if (vid) {
+          frame.src = ytEmbedUrl(vid);
+          if (ytBtn) ytBtn.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(vid);
+        } else {
+          frame.src = ytEmbedUrl('8THKAHMMwY8');
+          if (ytBtn) ytBtn.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(fallbackQuery || title);
+        }
+        overlay.classList.remove('hidden');
         setTimeout(() => document.getElementById('tvPlayerClose').focus(), 80);
       }
       function closePlayer() { frame.src = ''; overlay.classList.add('hidden'); }
