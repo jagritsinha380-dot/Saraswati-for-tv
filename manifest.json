@@ -1,14 +1,8 @@
 {
-  "name": "Saraswati Fire TV v2",
+  "name": "Saraswati TV — Ansh Kumar Sinha",
   "short_name": "Saraswati TV",
-  "description": "Complete All-in-One Big-Screen NCERT, UP Board PYQ, AI Guru & Teacher Studio App.",
   "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#070d1d",
-  "theme_color": "#0b1120",
-  "icons": [
-    { "src": "./saraswati_icon_192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./saraswati_icon_512.png", "sizes": "512x512", "type": "image/png" }
-  ]
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a"
 }
