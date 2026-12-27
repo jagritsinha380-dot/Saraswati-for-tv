@@ -1,5 +1,10 @@
-# Saraswati TV v15 — Big Clear TV Founder Image
+# Saraswati TV v16 — Complete UPMSP/CBSE/ICSE Smart TV & Exam Suite
 
-- Added a prominent, clear founder photo card (.rail-hero-card) directly below the Saraswati TV app icon/brand in the left rail so it is clearly visible on TV.
-- Enlarged the onboarding photo (150x150) and Home hero photo (145x145) with object-position: center top.
-- Keeps PW-style TV layout, Class 6-12 one-tap selector, 10 teachers per chapter, D-pad navigation, Voice AI, On-Screen TV Keyboard, and Fullscreen + AI drawer.
+- Netflix-style 'S' splash intro animation.
+- Board selector: UP Board (UPMSP), CBSE, ICSE.
+- Class 6 to 12 selector with separate PCM and PCB streams for Class 11 & 12.
+- Remote video deck: Play/Pause, -10s/+10s seek, playback speed (1x/1.25x/1.5x/2x), Fullscreen + AI drawer, and D-Pad navigation without needing a mouse pointer.
+- CatchUp tick tracking per chapter + 10 teachers per chapter.
+- Chapter DPP with MCQs and written subjective answers (anti-guessing).
+- Test Engine: Unit Test (10m, 20m), Half-Yearly (3h), Pre-Board (3h 15m), and Board Exam (3h 15m).
+- 10-Year PYQ & repeated model paper analysis (focused on Class 10th & 12th).
