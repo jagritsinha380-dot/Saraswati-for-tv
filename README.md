@@ -1,8 +1,6 @@
-# Saraswati TV v23 — Clean EdTech Study Hub (PW-Inspired)
+# Saraswati TV v24 — Mic Fix + Unique Student Features
 
-- **Clean EdTech Design:** Crisp light `#F4F5F9` canvas, white left sidebar, `#5A4BDA` indigo accent, rounded white cards, subtle shadows — zero generic "AI dark neon" look.
-- **Original & Copyright-Safe:** Branded as Saraswati TV with your circular founder avatar and custom batch header.
-- **All Features Working on TV Remote (D-Pad):**
-  - Board/Class/Stream/Language picker (UPMSP, CBSE, ICSE; Class 6–12; PCM & PCB separate; Hindi + English, Full Hindi, Full English).
-  - Classroom view with Play/Pause, -10s/+10s seek, playback speed (1x–2x), Fullscreen + Live Doubt Desk drawer.
-  - Chapter CatchUp ticks, 10 teachers per chapter, DPP (MCQ + written), Test Series (10m, 20m, 3h, Pre-Board, Board), and 10-Yr PYQ Library.
+- **Smart Mic Fix:** Explicit `getUserMedia` permission check, live diagnostic tool (`Check TV Mic Permission`), and 1-tap Remote Doubt Chips fallback for TV browsers that block Web Speech API.
+- **Unique Feature 1 — Reverse Teacher (Feynman) Mode:** Student teaches the topic to the AI, and the AI scores the explanation (out of 10) and spots missing concepts.
+- **Unique Feature 2 — Mistake DNA Vault:** Personal error diary saved in localStorage so students review weak spots before exams.
+- **Unique Feature 3 — 20-20-20 Eye Guard:** Built-in TV study eye-break timer and fullscreen break reminder.
