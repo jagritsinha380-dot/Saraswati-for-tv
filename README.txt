@@ -1,23 +1,17 @@
-Saraswati TV — Remote D-Pad Fix Package
-========================================
+Saraswati TV — Netflix-Style Intro + Full D-Pad Navigation Package
+=================================================================
 
-IMPORTANT: Ye package aapke existing Saraswati TV v16 app ko overwrite NAHI karta,
-taaki aapka syllabus, teachers, aur photo safe rahein.
+Is ZIP mein ye files hain:
+- index.html (Cinematic SS Intro Animation + TV-Safe Setup Screen + Full Dashboard + YouTube Player + Mock Tests + Teachers + AI Guru + Royal Kit)
+- dpad-fix.js (Universal Fire TV / Android TV D-Pad engine)
+- manifest.json (Fullscreen landscape TV config)
 
-Step 1: Apne existing Saraswati-for-tv repo mein `dpad-fix.js` upload karein.
-Step 2: Apne existing `index.html` mein bilkul neeche `</body>` se pehle ye 1 line add karein:
+Upload karne ka tarika:
+1. ZIP ko extract karein.
+2. Teeno files (index.html, dpad-fix.js, manifest.json) apne `Saraswati-for-tv` GitHub repo mein upload karke Commit changes dabayein.
+3. 1-2 minute baad Fire TV par Settings -> Applications -> Saraswati TV -> Clear cache karke app dobara kholein.
 
-    <script src="dpad-fix.js"></script>
-
-Step 3: GitHub par "Commit changes" dabayein, 1-2 minute wait karein, aur Fire TV par
-Settings -> Applications -> Saraswati TV -> Clear cache karke app dobara kholein.
-
-Isse kya fix hoga:
-- Remote ke Down arrow se focus seedha "Start Saraswati TV" button par aayega.
-- Focused button par bright white + blue highlight border dikhega.
-- OK / Enter / DPAD_CENTER dabane se button reliably click hoga.
-- Yellow "Start Saraswati TV" button ka text crisp aur dark dikhega.
-
-Note: Is ZIP ke andar di gayi `index.html` sirf ek standalone D-Pad test/setup screen hai.
-Ise apne full v16 `index.html` ke upar replace MAT karna — sirf `dpad-fix.js` ko apne
-existing repo mein add karna hai.
+Controls:
+- Intro Animation: Auto-plays (~2.6s), ya kisi bhi remote button se skip ho jayega.
+- Setup & Dashboard: Arrow Up/Down/Left/Right se move karein, OK/Enter se open karein.
+- Back Button: Video player close karega ya Change Class screen par wapas layega.

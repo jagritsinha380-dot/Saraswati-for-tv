@@ -1,315 +1,209 @@
 /**
- * Saraswati TV — Universal Remote D-Pad & Focus Navigation Fix (v1.0)
- * Drop this file into your Saraswati-for-tv repo and include it right before </body>:
- *   <script src="dpad-fix.js"></script>
- *
- * Fixes:
- * - Down arrow not reaching the "Start Saraswati TV" button
- * - Missing focus ring / highlight on TV remote navigation
- * - Enter / OK / DPAD_CENTER not clicking the focused button
- * - Low-contrast text on yellow "Start Saraswati TV" button
+ * Saraswati TV — Universal Spatial D-Pad Navigation Engine (TV-Safe v3)
+ * Handles Arrow keys, Fire TV / Android TV keyCodes (19/20/21/22/23/13),
+ * Back/Escape, automatic focus ring, and safe scrollIntoView inside active screen.
  */
 (function () {
-  if (window.__SARASWATI_DPAD_FIX_LOADED__) return;
-  window.__SARASWATI_DPAD_FIX_LOADED__ = true;
+  if (window.__STV_DPAD_V3__) return;
+  window.__STV_DPAD_V3__ = true;
 
-  var FOCUS_STYLE_ID = "saraswati-dpad-fix-style";
-  var FOCUSABLE_SELECTOR = [
+  var STYLE_ID = "stv-dpad-v3-style";
+  var FOCUSABLE = [
     "button",
     "a[href]",
     "input:not([type='hidden'])",
     "select",
     "textarea",
     "[role='button']",
-    "[onclick]",
-    "[data-nav]",
-    ".btn",
-    ".nav-btn",
-    ".card",
-    ".option-btn",
-    ".board-btn",
-    ".class-btn",
-    ".stream-btn",
-    ".start-btn"
+    "[data-nav]"
   ].join(",");
 
-  function injectStyles() {
-    if (document.getElementById(FOCUS_STYLE_ID)) return;
-    var style = document.createElement("style");
-    style.id = FOCUS_STYLE_ID;
-    style.textContent = [
-      ".stv-dpad-focused {",
-      "  outline: 4px solid #ffffff !important;",
-      "  outline-offset: 3px !important;",
-      "  box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.95), 0 0 22px rgba(56, 189, 248, 0.85) !important;",
-      "  transform: scale(1.03) !important;",
-      "  transition: transform 120ms ease, box-shadow 120ms ease, outline 120ms ease !important;",
+  function injectStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var s = document.createElement("style");
+    s.id = STYLE_ID;
+    s.textContent = [
+      ".stv-focused {",
+      "  outline: 3px solid #ffffff !important;",
+      "  outline-offset: 2px !important;",
+      "  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.95), 0 0 20px rgba(250, 204, 21, 0.65) !important;",
+      "  z-index: 60 !important;",
       "  position: relative !important;",
-      "  z-index: 9999 !important;",
-      "}",
-      ".stv-start-contrast {",
-      "  color: #0b1220 !important;",
-      "  font-weight: 800 !important;",
-      "  text-shadow: none !important;",
-      "  opacity: 1 !important;",
-      "}",
-      ".stv-start-contrast * {",
-      "  color: #0b1220 !important;",
-      "  opacity: 1 !important;",
       "}"
     ].join("\n");
-    document.head.appendChild(style);
+    document.head.appendChild(s);
   }
 
   function isVisible(el) {
     if (!el || el.nodeType !== 1) return false;
     if (el.disabled || el.getAttribute("aria-hidden") === "true") return false;
-    var style = window.getComputedStyle(el);
-    if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity) === 0) {
-      return false;
-    }
-    var rect = el.getBoundingClientRect();
-    return rect.width > 12 && rect.height > 12;
+    // Ignore elements inside hidden screens/modals
+    var screen = el.closest(".screen, .modal-overlay");
+    if (screen && !screen.classList.contains("active")) return false;
+    var st = window.getComputedStyle(el);
+    if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 8;
   }
 
-  function looksLikeStartButton(el) {
-    var txt = (el.textContent || "").trim().toLowerCase();
-    return (
-      txt.indexOf("start saraswati") !== -1 ||
-      (txt.indexOf("start") !== -1 && txt.indexOf("tv") !== -1) ||
-      el.id === "startBtn" ||
-      el.id === "start-btn" ||
-      el.classList.contains("start-btn")
-    );
+  function activeScope() {
+    var modal = document.querySelector(".modal-overlay.active");
+    if (modal) return modal;
+    var scr = document.querySelector(".screen.active");
+    return scr || document.body;
   }
 
-  function enhanceElement(el) {
-    if (!el || el.nodeType !== 1) return;
-    if (!el.hasAttribute("tabindex")) {
-      el.setAttribute("tabindex", "0");
-    }
-    if (el.tagName !== "BUTTON" && el.tagName !== "A" && el.tagName !== "INPUT" && el.tagName !== "SELECT" && el.tagName !== "TEXTAREA") {
-      if (!el.hasAttribute("role")) {
-        el.setAttribute("role", "button");
-      }
-    }
-    if (looksLikeStartButton(el)) {
-      el.classList.add("stv-start-contrast");
-    }
-  }
-
-  function getFocusableElements() {
-    var raw = document.querySelectorAll(FOCUSABLE_SELECTOR);
-    var list = [];
-    var seen = new Set();
-
+  function getItems() {
+    var scope = activeScope();
+    var raw = scope.querySelectorAll(FOCUSABLE);
+    var out = [];
     for (var i = 0; i < raw.length; i++) {
       var el = raw[i];
-      if (!seen.has(el) && isVisible(el)) {
-        seen.add(el);
-        enhanceElement(el);
-        list.push(el);
+      if (isVisible(el)) {
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+        out.push(el);
       }
     }
-
-    // Extra safety: scan all elements for text matching "Start Saraswati TV"
-    var all = document.querySelectorAll("button, div, a, span");
-    for (var j = 0; j < all.length; j++) {
-      var cand = all[j];
-      if (!seen.has(cand) && isVisible(cand) && looksLikeStartButton(cand)) {
-        // Avoid grabbing huge full-page wrapper divs
-        var r = cand.getBoundingClientRect();
-        if (r.height < 160 && cand.children.length <= 3) {
-          seen.add(cand);
-          enhanceElement(cand);
-          list.push(cand);
-        }
-      }
-    }
-
-    return list;
+    return out;
   }
 
-  var currentFocused = null;
+  var current = null;
 
-  function setFocus(el) {
-    if (!el) return;
-    if (currentFocused && currentFocused !== el) {
-      currentFocused.classList.remove("stv-dpad-focused");
-    }
-    currentFocused = el;
-    el.classList.add("stv-dpad-focused");
-    try {
-      el.focus({ preventScroll: true });
-    } catch (e) {
-      try { el.focus(); } catch (_) {}
-    }
-    try {
-      el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-    } catch (e) {}
+  function focusEl(el) {
+    if (!el || !isVisible(el)) return;
+    if (current && current !== el) current.classList.remove("stv-focused");
+    current = el;
+    el.classList.add("stv-focused");
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (_) {} }
+    try { el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   }
 
-  function findNext(current, direction) {
-    var items = getFocusableElements();
+  function findNext(from, dir) {
+    var items = getItems();
     if (!items.length) return null;
-    if (!current || !isVisible(current)) return items[0];
+    if (!from || !isVisible(from) || items.indexOf(from) === -1) return items[0];
 
-    var c = current.getBoundingClientRect();
+    var c = from.getBoundingClientRect();
     var cx = c.left + c.width / 2;
     var cy = c.top + c.height / 2;
-
     var best = null;
     var bestScore = Infinity;
 
     for (var i = 0; i < items.length; i++) {
       var el = items[i];
-      if (el === current) continue;
+      if (el === from) continue;
       var r = el.getBoundingClientRect();
       var ex = r.left + r.width / 2;
       var ey = r.top + r.height / 2;
       var dx = ex - cx;
       var dy = ey - cy;
+      var ok = false;
+      var score = Infinity;
 
-      var valid = false;
-      var primary = 0;
-      var secondary = 0;
-
-      if (direction === "down") {
-        // Allow wide full-width buttons directly underneath (like Start Saraswati TV)
-        valid = r.top >= c.bottom - 12 && dy > 8;
-        if (valid) {
-          primary = Math.max(0, r.top - c.bottom) + dy * 0.5;
-          // If horizontal spans overlap (full-width button below a grid), horizontal penalty = 0!
-          var overlapX = Math.max(0, Math.min(c.right, r.right) - Math.max(c.left, r.left));
-          secondary = overlapX > 0 ? 0 : Math.abs(dx) * 0.9;
-        }
-      } else if (direction === "up") {
-        valid = r.bottom <= c.top + 12 && dy < -8;
-        if (valid) {
-          primary = Math.max(0, c.top - r.bottom) + Math.abs(dy) * 0.5;
-          var overlapXUp = Math.max(0, Math.min(c.right, r.right) - Math.max(c.left, r.left));
-          secondary = overlapXUp > 0 ? 0 : Math.abs(dx) * 0.9;
-        }
-      } else if (direction === "right") {
-        valid = r.left >= c.right - 12 && dx > 8 && Math.abs(dy) < Math.max(c.height, r.height) * 1.1;
-        if (valid) {
-          primary = Math.max(0, r.left - c.right) + dx * 0.4;
-          secondary = Math.abs(dy) * 1.6;
-        }
-      } else if (direction === "left") {
-        valid = r.right <= c.left + 12 && dx < -8 && Math.abs(dy) < Math.max(c.height, r.height) * 1.1;
-        if (valid) {
-          primary = Math.max(0, c.left - r.right) + Math.abs(dx) * 0.4;
-          secondary = Math.abs(dy) * 1.6;
-        }
+      if (dir === "down" && r.top >= c.bottom - 12 && dy > 6) {
+        var ovX = Math.max(0, Math.min(c.right, r.right) - Math.max(c.left, r.left));
+        ok = true;
+        score = Math.max(0, r.top - c.bottom) + dy * 0.45 + (ovX > 0 ? 0 : Math.abs(dx) * 0.9);
+      } else if (dir === "up" && r.bottom <= c.top + 12 && dy < -6) {
+        var ovXU = Math.max(0, Math.min(c.right, r.right) - Math.max(c.left, r.left));
+        ok = true;
+        score = Math.max(0, c.top - r.bottom) + Math.abs(dy) * 0.45 + (ovXU > 0 ? 0 : Math.abs(dx) * 0.9);
+      } else if (dir === "right" && r.left >= c.right - 12 && dx > 6 && Math.abs(dy) < Math.max(c.height, r.height) * 1.15) {
+        ok = true;
+        score = Math.max(0, r.left - c.right) + Math.abs(dy) * 1.8;
+      } else if (dir === "left" && r.right <= c.left + 12 && dx < -6 && Math.abs(dy) < Math.max(c.height, r.height) * 1.15) {
+        ok = true;
+        score = Math.max(0, c.left - r.right) + Math.abs(dy) * 1.8;
       }
 
-      if (valid) {
-        var score = primary + secondary;
-        if (score < bestScore) {
-          bestScore = score;
-          best = el;
-        }
+      if (ok && score < bestScore) {
+        bestScore = score;
+        best = el;
       }
     }
-
     return best;
   }
 
-  function triggerClick(el) {
-    if (!el) return;
-    try {
-      el.click();
-    } catch (e) {}
-    try {
-      el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-      el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true }));
-    } catch (e) {}
-  }
-
-  function getDirection(e) {
+  function getDir(e) {
     var k = e.key || "";
-    var code = e.keyCode || e.which || 0;
-    if (k === "ArrowDown" || k === "Down" || code === 40 || code === 20) return "down";
-    if (k === "ArrowUp" || k === "Up" || code === 38 || code === 19) return "up";
-    if (k === "ArrowRight" || k === "Right" || code === 39 || code === 22) return "right";
-    if (k === "ArrowLeft" || k === "Left" || code === 37 || code === 21) return "left";
+    var c = e.keyCode || e.which || 0;
+    if (k === "ArrowDown" || k === "Down" || c === 40 || c === 20) return "down";
+    if (k === "ArrowUp" || k === "Up" || c === 38 || c === 19) return "up";
+    if (k === "ArrowRight" || k === "Right" || c === 39 || c === 22) return "right";
+    if (k === "ArrowLeft" || k === "Left" || c === 37 || c === 21) return "left";
     return null;
   }
 
-  function isConfirmKey(e) {
+  function isOk(e) {
     var k = e.key || "";
-    var code = e.keyCode || e.which || 0;
-    return (
-      k === "Enter" ||
-      k === " " ||
-      k === "Spacebar" ||
-      k === "Accept" ||
-      k === "Select" ||
-      code === 13 ||
-      code === 23 ||
-      code === 32 ||
-      code === 66
-    );
+    var c = e.keyCode || e.which || 0;
+    return k === "Enter" || k === " " || k === "Select" || k === "Accept" || c === 13 || c === 23 || c === 32 || c === 66;
+  }
+
+  function isBack(e) {
+    var k = e.key || "";
+    var c = e.keyCode || e.which || 0;
+    return k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack" || c === 27 || c === 4 || c === 461 || c === 10009;
   }
 
   document.addEventListener("keydown", function (e) {
     var active = document.activeElement;
     var tag = active && active.tagName ? active.tagName.toUpperCase() : "";
-    var isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    var isInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 
-    var dir = getDirection(e);
-    if (dir) {
-      if (isTyping && (dir === "left" || dir === "right")) return;
-      var base = currentFocused && isVisible(currentFocused) ? currentFocused : active;
-      var next = findNext(base, dir);
-      if (next) {
+    // Allow splash skip immediately
+    if (typeof window.stvHandleSplashKey === "function" && window.stvHandleSplashKey(e)) {
+      return;
+    }
+
+    if (isBack(e) && !isInput) {
+      if (typeof window.stvHandleBack === "function" && window.stvHandleBack()) {
         e.preventDefault();
         e.stopPropagation();
-        setFocus(next);
       }
       return;
     }
 
-    if (isConfirmKey(e)) {
-      if (isTyping && (e.keyCode === 32 || e.key === " ")) return;
-      var target = currentFocused && isVisible(currentFocused) ? currentFocused : active;
-      if (target && target !== document.body && target !== document.documentElement) {
+    var dir = getDir(e);
+    if (dir) {
+      if (isInput && (dir === "left" || dir === "right")) return;
+      var next = findNext(current || active, dir);
+      if (next) {
         e.preventDefault();
         e.stopPropagation();
-        triggerClick(target);
+        focusEl(next);
+      }
+      return;
+    }
+
+    if (isOk(e)) {
+      if (isInput && (e.key === " " || e.keyCode === 32)) return;
+      var t = current && isVisible(current) ? current : active;
+      if (t && t !== document.body && t !== document.documentElement) {
+        e.preventDefault();
+        e.stopPropagation();
+        t.click();
       }
     }
   }, true);
 
-  // Sync visual focus class when mouse or remote focuses an element
   document.addEventListener("focusin", function (e) {
-    if (isVisible(e.target)) {
-      if (currentFocused && currentFocused !== e.target) {
-        currentFocused.classList.remove("stv-dpad-focused");
-      }
-      currentFocused = e.target;
-      e.target.classList.add("stv-dpad-focused");
-    }
+    if (isVisible(e.target)) focusEl(e.target);
   });
 
-  function init() {
-    injectStyles();
-    var items = getFocusableElements();
-    if (items.length && (!currentFocused || !isVisible(currentFocused))) {
-      setFocus(items[0]);
+  window.stvFocus = function (el) {
+    injectStyle();
+    if (el && isVisible(el)) {
+      focusEl(el);
+      return;
     }
-    if (window.MutationObserver) {
-      var obs = new MutationObserver(function () {
-        getFocusableElements();
-      });
-      obs.observe(document.body, { childList: true, subtree: true });
-    }
-  }
+    var items = getItems();
+    if (items.length) focusEl(items[0]);
+  };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", injectStyle);
   } else {
-    init();
+    injectStyle();
   }
 })();
