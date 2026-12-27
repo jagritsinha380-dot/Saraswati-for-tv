@@ -3,364 +3,362 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saraswati TV v9 — Horizontal Mobile-Style TV App</title>
+  <title>Saraswati TV v10 — Smart TV Learning Interface</title>
   <link rel="icon" type="image/png" href="saraswati_founder_hero.png" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b0f19" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <script src="api-config.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --nav: #0f172a;
-      --nav-card: #1e293b;
-      --blue: #2563eb;
+      --bg: #0b0f19;
+      --rail: #070a12;
+      --surface: #131b2e;
+      --card: #1a243d;
+      --card-hover: #223052;
       --accent: #facc15;
+      --blue: #2563eb;
+      --purple: #6366f1;
       --green: #10b981;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     html, body { background: var(--bg); color: var(--text); height: 100%; width: 100%; overflow: hidden; }
 
-    /* First-Time Class Selection Screen */
-    .onboard-overlay {
-      position: fixed; inset: 0; z-index: 200;
-      background: radial-gradient(circle at top, #1e3a8a, #0f172a 70%);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+    /* First-Time Class Picker */
+    .onboard {
+      position: fixed; inset: 0; z-index: 300;
+      background: radial-gradient(circle at top, #1e1b4b, #070a12 72%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-    .onboard-card {
-      background: #0f172a; border: 2px solid var(--accent); border-radius: 20px;
-      padding: 22px; width: 100%; max-width: 660px; text-align: center; color: #fff;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    .onboard-box {
+      background: #0f172a; border: 2px solid var(--accent); border-radius: 22px;
+      padding: 26px; width: 100%; max-width: 720px; text-align: center;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.75);
     }
-    .onboard-img {
-      width: 82px; height: 82px; border-radius: 50%; border: 3px solid var(--accent);
+    .onboard-box img {
+      width: 86px; height: 86px; border-radius: 50%; border: 3px solid var(--accent);
       object-fit: cover; object-position: center top; margin: 0 auto 10px; display: block;
     }
-    .onboard-card h1 { color: var(--accent); font-size: 22px; margin-bottom: 4px; }
-    .onboard-card p { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
-    .class-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;
+    .onboard-box h1 { color: var(--accent); font-size: 24px; margin-bottom: 4px; }
+    .onboard-box p { color: #cbd5e1; font-size: 13.5px; margin-bottom: 18px; }
+    .cls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .cls-btn {
+      background: var(--card); border: 2px solid rgba(255,255,255,0.12); border-radius: 14px;
+      padding: 14px 10px; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer;
     }
-    .class-btn {
-      background: #1e293b; border: 2px solid rgba(255,255,255,0.14); border-radius: 12px;
-      padding: 12px 8px; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-    }
-    .class-btn:hover, .class-btn:focus { border-color: var(--accent); background: #1d4ed8; outline: none; }
-    .class-btn small { display: block; font-size: 10px; color: #cbd5e1; font-weight: 500; margin-top: 2px; }
+    .cls-btn:hover, .cls-btn:focus { border-color: var(--accent); background: var(--blue); transform: translateY(-2px); outline: none; }
+    .cls-btn small { display: block; font-size: 10.5px; color: #cbd5e1; font-weight: 500; margin-top: 3px; }
 
-    /* App Shell */
-    .shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+    /* TV Shell: Left Fixed Icon Rail + Right Content */
+    .tv-shell { display: grid; grid-template-columns: 215px 1fr; height: 100vh; width: 100vw; overflow: hidden; }
 
-    /* Top Header (Mobile App Style adapted for TV) */
-    .topbar {
-      background: var(--nav); color: #fff; padding: 8px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      border-bottom: 2px solid rgba(250, 204, 21, 0.35); flex-shrink: 0;
+    .left-rail {
+      background: var(--rail); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 14px 10px; gap: 6px; overflow-y: auto;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand {
+      display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px;
+      border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
     .brand img {
-      width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--accent);
-      object-fit: cover; object-position: center top;
+      width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent);
+      object-fit: cover; object-position: center top; flex-shrink: 0;
     }
-    .brand-text strong { color: var(--accent); font-size: 15px; display: block; line-height: 1.1; }
-    .brand-text span { font-size: 10.5px; color: #94a3b8; }
+    .brand strong { color: var(--accent); font-size: 15px; display: block; line-height: 1.1; }
+    .brand span { font-size: 10px; color: var(--muted); }
 
-    .nav-pills { display: flex; gap: 6px; overflow-x: auto; }
-    .nav-pill {
-      background: transparent; border: 1.5px solid transparent; color: #cbd5e1;
-      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    .rail-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; border: 2px solid transparent;
+      background: transparent; color: #cbd5e1; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; text-align: left; transition: 0.15s;
     }
-    .nav-pill.active, .nav-pill:hover { background: var(--blue); border-color: var(--accent); color: #fff; }
+    .rail-btn:hover, .rail-btn:focus, .rail-btn.active {
+      background: var(--card); border-color: var(--accent); color: #fff; outline: none;
+    }
+    .rail-btn .ico { font-size: 16px; width: 22px; text-align: center; }
 
-    .top-right { display: flex; align-items: center; gap: 8px; }
-    .class-badge {
-      background: #1e293b; border: 1px solid var(--accent); color: var(--accent);
-      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    .rail-foot {
+      margin-top: auto; padding: 10px 8px 2px; border-top: 1px solid var(--border);
+      font-size: 10.5px; color: var(--muted); line-height: 1.45;
     }
 
-    /* Main Content Area */
-    .main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+    /* Right Workspace */
+    .workspace { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
-    /* VIEW 1: HOME DASHBOARD (Horizontal 2-Column TV Layout matching mobile cards) */
-    .home-view {
-      display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px;
-      padding: 14px 16px; height: 100%; overflow-y: auto;
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px; background: rgba(11,15,25,0.95);
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
-    .hero-banner {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff;
-      border-radius: 16px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      border: 1px solid rgba(250, 204, 21, 0.35);
+    .batch-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid rgba(250,204,21,0.45);
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--accent);
+      cursor: pointer;
     }
-    .hero-banner h2 { font-size: 20px; margin-bottom: 4px; }
-    .hero-banner p { font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
-    .stat-row { display: flex; gap: 8px; }
-    .stat-box { background: rgba(255,255,255,0.08); border-radius: 10px; padding: 6px 12px; font-size: 11px; }
-    .stat-box strong { display: block; font-size: 15px; color: var(--accent); }
-    .hero-photo {
-      width: 78px; height: 78px; border-radius: 14px; border: 2px solid var(--accent);
+    .top-stats { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #cbd5e1; }
+    .stat-chip { background: var(--surface); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; font-weight: 700; }
+
+    /* VIEW 1: PW TV STYLE HOME (Rows of Horizontal Cards) */
+    .home-scroll {
+      flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .hero-tv {
+      background: linear-gradient(115deg, #1e1b4b, #1d4ed8 60%, #0f172a);
+      border: 1.5px solid rgba(250,204,21,0.45); border-radius: 18px;
+      padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .hero-tv h2 { font-size: 22px; margin-bottom: 6px; }
+    .hero-tv p { font-size: 13px; color: #e2e8f0; margin-bottom: 12px; max-width: 560px; }
+    .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent); color: #0f172a; border: none; border-radius: 10px;
+      padding: 9px 16px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .hero-tv img {
+      width: 104px; height: 104px; border-radius: 16px; border: 3px solid var(--accent);
       object-fit: cover; object-position: center top; flex-shrink: 0;
     }
 
-    .quick-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
-    }
-    .q-card {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 12px 8px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text);
-    }
-    .q-card:hover { border-color: var(--blue); background: #eff6ff; }
-    .q-card .ico { font-size: 20px; display: block; margin-bottom: 4px; }
+    .row-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .row-title span { font-size: 11.5px; color: var(--accent); font-weight: 600; }
 
-    .kit-banner {
-      margin-top: 12px; background: linear-gradient(135deg, #1e3a8a, #0f172a); color: #fff;
-      border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .h-row {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px;
     }
-    .kit-banner h3 { font-size: 14px; color: var(--accent); }
-    .kit-banner p { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
-    .kit-btn {
-      background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
-      padding: 6px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; margin-top: 6px;
+    .tv-card {
+      background: var(--surface); border: 2px solid var(--border); border-radius: 14px;
+      padding: 14px; cursor: pointer; text-align: left; color: #fff; transition: 0.15s;
     }
+    .tv-card:hover, .tv-card:focus { border-color: var(--accent); background: var(--card-hover); transform: translateY(-2px); outline: none; }
+    .tv-card .tag {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 8px;
+      border-radius: 999px; background: rgba(37,99,235,0.3); color: #93c5fd; margin-bottom: 6px;
+    }
+    .tv-card strong { font-size: 14px; display: block; margin-bottom: 3px; }
+    .tv-card small { font-size: 11px; color: var(--muted); }
 
-    .panel {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    /* VIEW 2: LECTURES & CHAPTERS (Side-by-Side TV Player + Right Panel) */
+    .lec-grid {
+      display: none; grid-template-columns: 1.45fr 1fr; gap: 14px;
+      padding: 14px 18px; flex: 1; min-height: 0;
     }
-    .panel h3 { font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
-    .subj-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border); cursor: pointer;
+    .player-pane { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .video-frame {
+      flex: 1; background: #000; border-radius: 14px; border: 2px solid rgba(250,204,21,0.35);
+      overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 210px;
     }
-    .subj-row:hover { border-color: var(--blue); background: #eff6ff; }
-    .subj-row strong { font-size: 13px; display: block; }
-    .subj-row span { font-size: 11px; color: var(--muted); }
-    .go-tag { background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .video-frame iframe { width: 100%; height: 100%; border: 0; }
+    .v-empty { text-align: center; padding: 20px; }
+    .v-empty h3 { color: var(--accent); margin-bottom: 6px; }
+    .v-empty p { color: #cbd5e1; font-size: 12.5px; }
 
-    /* VIEW 2: HORIZONTAL LECTURES & CHAPTERS (Side-by-Side: Left Player, Right Chapters/10 Sir) */
-    .lec-view {
-      display: none; grid-template-columns: 1.4fr 1fr; gap: 12px;
-      padding: 12px 14px; height: 100%; min-height: 0;
-    }
-    .player-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-    .video-box {
-      flex: 1; background: #000; border-radius: 14px; border: 2px solid #cbd5e1;
-      overflow: hidden; position: relative; min-height: 200px; display: flex; align-items: center; justify-content: center;
-    }
-    .video-box iframe { width: 100%; height: 100%; border: 0; }
-    .video-placeholder { text-align: center; color: #fff; padding: 20px; }
-    .video-placeholder h3 { color: var(--accent); margin-bottom: 6px; font-size: 16px; }
-    .video-placeholder p { color: #cbd5e1; font-size: 12.5px; }
-
-    .now-bar {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+    .now-strip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .now-bar h4 { font-size: 13.5px; }
-    .now-bar p { font-size: 11px; color: var(--muted); }
-    .yt-fallback {
-      background: #dc2626; color: #fff; border: none; border-radius: 8px;
-      padding: 7px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: none; white-space: nowrap;
+    .now-strip h4 { font-size: 13.5px; }
+    .now-strip p { font-size: 11px; color: var(--muted); }
+    .yt-open {
+      background: #dc2626; color: #fff; text-decoration: none; font-size: 11.5px;
+      font-weight: 800; padding: 7px 12px; border-radius: 8px; white-space: nowrap;
     }
 
-    .right-col {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+    .side-pane {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden;
     }
-    .subj-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
-    .s-pill {
+    .subj-pills { display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; }
+    .sp {
       padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
-      background: #f1f5f9; color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      background: var(--card); color: #e2e8f0; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .s-pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .sp.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
 
-    .r-tabs { display: flex; gap: 6px; flex-shrink: 0; }
-    .r-tab {
+    .rtabs { display: flex; gap: 6px; flex-shrink: 0; }
+    .rtab {
       flex: 1; padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border);
-      background: #f8fafc; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+      background: var(--card); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .r-tab.active { background: var(--nav); color: var(--accent); border-color: var(--nav); }
+    .rtab.active { background: var(--blue); border-color: var(--accent); }
 
-    .back-row {
+    .back-strip {
       display: flex; align-items: center; justify-content: space-between;
-      background: #eff6ff; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--blue);
+      background: rgba(37,99,235,0.2); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
     }
-    .back-row button {
-      background: var(--blue); color: #fff; border: none; border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    .back-strip button {
+      background: var(--accent); color: #0f172a; border: none; border-radius: 6px;
+      padding: 3px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    .list-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
-    .ch-item {
-      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-      border-radius: 10px; background: #f8fafc; border: 1.5px solid var(--border);
-      text-align: left; width: 100%; cursor: pointer; color: var(--text);
+    .list-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 3px; }
+    .item-btn {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px; width: 100%;
+      border-radius: 10px; border: 2px solid transparent; background: var(--card);
+      color: #fff; text-align: left; cursor: pointer;
     }
-    .ch-item:hover, .ch-item.active { border-color: var(--blue); background: #eff6ff; }
-    .ch-badge {
-      min-width: 26px; height: 26px; border-radius: 7px; background: var(--nav); color: var(--accent);
-      font-size: 11.5px; font-weight: 800; display: grid; place-items: center;
+    .item-btn:hover, .item-btn:focus, .item-btn.active { border-color: var(--accent); background: var(--card-hover); outline: none; }
+    .num {
+      min-width: 28px; height: 28px; border-radius: 8px; background: rgba(250,204,21,0.16);
+      color: var(--accent); font-size: 12px; font-weight: 800; display: grid; place-items: center;
     }
-    .v-thumb { width: 92px; height: 54px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #0f172a; }
-    .ch-item strong { font-size: 12px; display: block; line-height: 1.2; }
-    .ch-item span { font-size: 10.5px; color: var(--muted); }
+    .thumb { width: 96px; height: 56px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #000; }
+    .item-btn strong { font-size: 12px; display: block; line-height: 1.25; }
+    .item-btn small { font-size: 10.5px; color: var(--muted); }
 
-    /* AI Chat Box */
-    .ai-box { display: none; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
-    .ai-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px; }
-    .msg { padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.4; max-width: 92%; }
-    .msg.ai { background: #f1f5f9; color: #0f172a; align-self: flex-start; border: 1px solid var(--border); }
-    .msg.user { background: var(--blue); color: #fff; align-self: flex-end; }
-    .ai-form { display: flex; gap: 6px; }
-    .ai-form input { flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; }
-    .ai-form button { padding: 7px 12px; border-radius: 8px; border: none; background: var(--green); color: #fff; font-weight: 800; cursor: pointer; }
+    /* AI Box */
+    .ai-pane { display: none; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
+    .ai-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 4px; }
+    .msg { padding: 8px 11px; border-radius: 10px; font-size: 12px; line-height: 1.4; max-width: 92%; }
+    .msg.ai { background: var(--card); align-self: flex-start; border: 1px solid var(--border); }
+    .msg.user { background: var(--blue); align-self: flex-end; }
+    .ai-in { display: flex; gap: 6px; }
+    .ai-in input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0b0f19; color: #fff; font-size: 12px; }
+    .ai-in button { padding: 8px 14px; border-radius: 8px; border: none; background: var(--green); color: #052e16; font-weight: 800; cursor: pointer; }
 
-    /* Mobile Portrait only fallback */
-    @media (max-width: 640px) and (orientation: portrait) {
+    @media (max-width: 820px) and (orientation: portrait) {
       html, body { overflow: auto; }
-      .home-view { grid-template-columns: 1fr; height: auto; }
-      .lec-view { grid-template-columns: 1fr; height: auto; }
-      .video-box { aspect-ratio: 16 / 9; flex: none; }
-      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .tv-shell { grid-template-columns: 1fr; height: auto; }
+      .left-rail { flex-direction: row; overflow-x: auto; padding: 8px; }
+      .rail-foot, .brand span { display: none; }
+      .rail-btn { width: auto; white-space: nowrap; }
+      .workspace { height: auto; overflow: visible; }
+      .lec-grid { grid-template-columns: 1fr; }
+      .video-frame { aspect-ratio: 16 / 9; flex: none; }
     }
   </style>
 </head>
 <body>
   <!-- First-Time Class Picker -->
-  <div class="onboard-overlay" id="onboardModal">
-    <div class="onboard-card">
-      <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha — Saraswati TV" class="onboard-img" />
-      <h1>Aap Kaun Si Class Mein Hain?</h1>
-      <p>Apni Class par tap karein — usi class ka poora UPMSP syllabus aur lectures khul jayenge.</p>
-      <div class="class-grid">
-        <button class="class-btn" onclick="pickClass('Class 6')">Class 6<small>NCERT / UPMSP</small></button>
-        <button class="class-btn" onclick="pickClass('Class 7')">Class 7<small>NCERT / UPMSP</small></button>
-        <button class="class-btn" onclick="pickClass('Class 8')">Class 8<small>NCERT / UPMSP</small></button>
-        <button class="class-btn" onclick="pickClass('Class 9')">Class 9<small>NCERT / UPMSP</small></button>
-        <button class="class-btn" onclick="pickClass('Class 10')">Class 10<small>Board Exam</small></button>
-        <button class="class-btn" onclick="pickClass('Class 11')" style="border-color:var(--accent);background:#1d4ed8;">Class 11<small>PCM / PCB</small></button>
-        <button class="class-btn" onclick="pickClass('Class 12')">Class 12<small>Board Exam</small></button>
+  <div class="onboard" id="onboardModal">
+    <div class="onboard-box">
+      <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha — Saraswati TV" />
+      <h1>Saraswati TV — Apni Class Chunein</h1>
+      <p>Ek baar tap karein aur PW TV jaise smart interface mein apna poora syllabus padhein.</p>
+      <div class="cls-grid">
+        <button class="cls-btn" onclick="pickClass('Class 6')">Class 6<small>NCERT / UPMSP</small></button>
+        <button class="cls-btn" onclick="pickClass('Class 7')">Class 7<small>NCERT / UPMSP</small></button>
+        <button class="cls-btn" onclick="pickClass('Class 8')">Class 8<small>NCERT / UPMSP</small></button>
+        <button class="cls-btn" onclick="pickClass('Class 9')">Class 9<small>NCERT / UPMSP</small></button>
+        <button class="cls-btn" onclick="pickClass('Class 10')">Class 10<small>Board Exam</small></button>
+        <button class="cls-btn" onclick="pickClass('Class 11')" style="border-color:var(--accent);background:#1d4ed8;">Class 11<small>PCM / PCB</small></button>
+        <button class="cls-btn" onclick="pickClass('Class 12')">Class 12<small>Board Exam</small></button>
       </div>
     </div>
   </div>
 
-  <div class="shell">
-    <header class="topbar">
+  <div class="tv-shell">
+    <!-- Left PW-Style Smart TV Rail -->
+    <aside class="left-rail">
       <div class="brand">
         <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha" />
-        <div class="brand-text">
-          <strong>Saraswati TV</strong>
-          <span>By Ansh Kumar Sinha • Horizontal TV App</span>
-        </div>
-      </div>
-
-      <nav class="nav-pills">
-        <button class="nav-pill active" id="navHome" onclick="showView('home')">🏠 Home</button>
-        <button class="nav-pill" id="navLec" onclick="showView('lec')">🎬 Lectures & Chapters</button>
-        <button class="nav-pill" id="navAi" onclick="openAI('guru')">🤖 AI Guru</button>
-        <button class="nav-pill" id="navAst" onclick="openAI('assistant')">✨ Assistant</button>
-      </nav>
-
-      <div class="top-right">
-        <button class="class-badge" id="classBadge" onclick="document.getElementById('onboardModal').style.display='flex'">Class 11 ▾</button>
-      </div>
-    </header>
-
-    <main class="main">
-      <!-- VIEW 1: HOME DASHBOARD -->
-      <section class="home-view" id="homeView">
         <div>
-          <div class="hero-banner">
-            <div>
-              <h2 id="heroGreeting">Namaste, Ansh Kumar Sinha!</h2>
-              <p>Aapke class ke free lectures, 10 teachers per chapter, aur live AI doubt support ek hi jagah.</p>
-              <div class="stat-row">
-                <div class="stat-box"><span>Daily Goal</span><strong>66</strong></div>
-                <div class="stat-box"><span>Class</span><strong id="heroClassStat">11th</strong></div>
-                <div class="stat-box"><span>Streak</span><strong>4 days</strong></div>
-              </div>
-            </div>
-            <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha" class="hero-photo" />
-          </div>
+          <strong>Saraswati TV</strong>
+          <span>By Ansh Kumar Sinha</span>
+        </div>
+      </div>
+      <button class="rail-btn active" id="navHome" onclick="showView('home')"><span class="ico">🏠</span>Home</button>
+      <button class="rail-btn" id="navLec" onclick="showView('lec')"><span class="ico">📺</span>My Batches</button>
+      <button class="rail-btn" id="navAi" onclick="openAI('guru')"><span class="ico">🤖</span>AI Guru</button>
+      <button class="rail-btn" id="navAst" onclick="openAI('assistant')"><span class="ico">✨</span>Assistant</button>
+      <button class="rail-btn" onclick="document.getElementById('onboardModal').style.display='flex'"><span class="ico">🔄</span>Change Class</button>
+      <div class="rail-foot">
+        D-Pad: Arrows + OK<br/>
+        UPI: Anshkumarsinha97@okhdfcbank
+      </div>
+    </aside>
 
-          <div class="quick-grid">
-            <button class="q-card" onclick="showView('lec')"><span class="ico">📺</span>All Classes</button>
-            <button class="q-card" onclick="openAI('guru')"><span class="ico">💬</span>My Doubts</button>
-            <button class="q-card" onclick="showView('lec')"><span class="ico">📚</span>Digital Books</button>
-            <button class="q-card" onclick="openAI('assistant')"><span class="ico">⚡</span>CatchUp AI</button>
-          </div>
+    <!-- Main TV Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <button class="batch-pill" id="batchPill" onclick="document.getElementById('onboardModal').style.display='flex'">Class 11 Batch ▾</button>
+        <div class="top-stats">
+          <div class="stat-chip">🔥 4 Day Streak</div>
+          <div class="stat-chip">🎯 Goal: 66</div>
+        </div>
+      </header>
 
-          <div class="kit-banner">
-            <div>
-              <h3>Saraswati Royal Student Kit</h3>
-              <p>Official Royal Blue T-Shirt, Bag, Notebooks & ID Card — By Ansh Kumar Sinha</p>
-              <button class="kit-btn" onclick="alert('Order on WhatsApp: +91 9305977334 | UPI: Anshkumarsinha97@okhdfcbank')">Order Kit (₹499+)</button>
+      <!-- VIEW 1: PW TV STYLE HOME -->
+      <section class="home-scroll" id="homeView">
+        <div class="hero-tv">
+          <div>
+            <h2>Namaste, Ansh Kumar Sinha!</h2>
+            <p id="heroDesc">Saraswati TV par aapka swagat hai — har chapter ke 10 best teachers, smart TV player, aur live AI doubt support bilkul free.</p>
+            <div class="hero-cta">
+              <button class="btn-primary" onclick="showView('lec')">▶ Start Learning</button>
+              <button class="btn-ghost" onclick="openAI('guru')">🤖 Ask AI Guru</button>
             </div>
-            <img src="saraswati_founder_hero.png" alt="Royal Kit" style="width:62px;height:62px;border-radius:10px;border:2px solid var(--accent);object-fit:cover;object-position:center top;" />
           </div>
+          <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha" />
         </div>
 
-        <div class="panel">
-          <h3><span id="homeSubjTitle">Subjects (Class 11)</span><span style="font-size:11px;color:var(--blue);">Tap to open</span></h3>
-          <div id="homeSubjectList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div>
+          <div class="row-title">Aapke Subjects <span id="subjCountTag">Tap to open chapters</span></div>
+          <div class="h-row" id="homeSubjects"></div>
+        </div>
+
+        <div>
+          <div class="row-title">Quick Study Zone <span>Smart TV Shortcuts</span></div>
+          <div class="h-row">
+            <button class="tv-card" onclick="showView('lec')"><div class="tag">LIVE</div><strong>All Chapters & 10 Sir</strong><small>Bina search kiye seedhe padhein</small></button>
+            <button class="tv-card" onclick="openAI('guru')"><div class="tag">AI</div><strong>AI Guru Doubt Solver</strong><small>Instant Hinglish explanation</small></button>
+            <button class="tv-card" onclick="openAI('assistant')"><div class="tag">PLAN</div><strong>Personal AI Assistant</strong><small>Timetable & CatchUp tips</small></button>
+            <button class="tv-card" onclick="alert('Saraswati Royal Kit Order: WhatsApp +91 9305977334 | UPI: Anshkumarsinha97@okhdfcbank')"><div class="tag">KIT</div><strong>Saraswati Royal Kit</strong><small>Official Blue T-Shirt & Merch</small></button>
+          </div>
         </div>
       </section>
 
-      <!-- VIEW 2: HORIZONTAL LECTURES & CHAPTERS (Left Player | Right Chapters & 10 Sir) -->
-      <section class="lec-view" id="lecView">
-        <div class="player-col">
-          <div class="video-box" id="videoBox">
-            <div class="video-placeholder" id="videoPlaceholder">
-              <h3>Koi bhi Chapter aur Teacher chunein</h3>
-              <p>Right side se apna subject → chapter → 10 teachers mein se koi bhi lecture tap karein.<br/>Video yahan turant chalega!</p>
+      <!-- VIEW 2: LECTURES & CHAPTERS (Side-by-Side) -->
+      <section class="lec-grid" id="lecView">
+        <div class="player-pane">
+          <div class="video-frame">
+            <div class="v-empty" id="vEmpty">
+              <h3>Right side se Chapter aur Teacher chunein</h3>
+              <p>Click karte hi lecture yahan smart TV player mein chal jayega.</p>
             </div>
             <iframe id="ytPlayer" style="display:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe>
           </div>
-          <div class="now-bar">
+          <div class="now-strip">
             <div>
               <h4 id="nowTitle">Saraswati TV Player</h4>
-              <p id="nowSub">Embeddable YouTube lectures • No redirect needed</p>
+              <p id="nowSub">Embeddable YouTube lectures • Zero API key needed</p>
             </div>
-            <a id="ytFallbackBtn" class="yt-fallback" href="#" target="_blank" style="display:none;">▶ Open in YouTube</a>
+            <a id="ytOpenBtn" class="yt-open" href="#" target="_blank" style="display:none;">▶ Open in YouTube</a>
           </div>
         </div>
 
-        <div class="right-col">
-          <div class="subj-bar" id="lecSubjectBar"></div>
-
-          <div class="r-tabs">
-            <button class="r-tab active" id="rtabLec" onclick="switchRight('lec')">📚 Chapters</button>
-            <button class="r-tab" id="rtabGuru" onclick="switchRight('guru')">🤖 AI Guru</button>
-            <button class="r-tab" id="rtabAst" onclick="switchRight('assistant')">✨ Assistant</button>
+        <div class="side-pane">
+          <div class="subj-pills" id="subjPills"></div>
+          <div class="rtabs">
+            <button class="rtab active" id="rtLec" onclick="switchRight('lec')">📚 Chapters</button>
+            <button class="rtab" id="rtGuru" onclick="switchRight('guru')">🤖 AI Guru</button>
+            <button class="rtab" id="rtAst" onclick="switchRight('assistant')">✨ Assistant</button>
           </div>
-
-          <div class="back-row" id="backRow" style="display:none;">
-            <span id="chLabel">Chapter</span>
-            <button onclick="renderChapters()">← All Chapters</button>
+          <div class="back-strip" id="backStrip" style="display:none;">
+            <span id="chNameLabel">Chapter</span>
+            <button onclick="renderChapters()">← Chapters</button>
           </div>
+          <div class="list-box" id="listBox"></div>
 
-          <div class="list-scroll" id="rightList"></div>
-
-          <div class="ai-box" id="guruBox">
-            <div class="ai-log" id="guruLog"><div class="msg ai">Namaste! Main AI Guru hoon. Koi bhi doubt poochhein.</div></div>
-            <div class="ai-form">
-              <input id="guruInput" type="text" placeholder="Apna doubt likhein..." />
-              <button onclick="sendAI('guru')">Send</button>
-            </div>
+          <div class="ai-pane" id="guruPane">
+            <div class="ai-log" id="guruLog"><div class="msg ai">Namaste! Main AI Guru hoon. Kisi bhi topic ka doubt poochhein.</div></div>
+            <div class="ai-in"><input id="guruInput" type="text" placeholder="Doubt likhein..." /><button onclick="sendAI('guru')">Send</button></div>
           </div>
-
-          <div class="ai-box" id="assistantBox">
-            <div class="ai-log" id="assistantLog"><div class="msg ai">Hello! Main aapka Personal AI Assistant hoon — timetable aur study tips ke liye poochhein.</div></div>
-            <div class="ai-form">
-              <input id="assistantInput" type="text" placeholder="Study plan poochhein..." />
-              <button onclick="sendAI('assistant')">Send</button>
-            </div>
+          <div class="ai-pane" id="astPane">
+            <div class="ai-log" id="astLog"><div class="msg ai">Hello! Main aapka Personal AI Assistant hoon — timetable aur revision plan ke liye poochhein.</div></div>
+            <div class="ai-in"><input id="astInput" type="text" placeholder="Study plan poochhein..." /><button onclick="sendAI('assistant')">Send</button></div>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   </div>
 
   <script>
@@ -369,55 +367,16 @@
     const AI_EP = (window.API_CONFIG && window.API_CONFIG.AI_ENDPOINT) || "/ai";
 
     const SYLLABUS = {
-      "Class 6": {
-        "Mathematics": ["Knowing Our Numbers", "Whole Numbers", "Playing with Numbers", "Basic Geometrical Ideas", "Integers", "Fractions", "Decimals", "Data Handling", "Mensuration", "Algebra"],
-        "Science": ["Components of Food", "Sorting Materials into Groups", "Separation of Substances", "Getting to Know Plants", "Body Movements", "Motion and Measurement", "Light, Shadows and Reflections", "Electricity and Circuits"],
-        "English": ["Who Did Patrick's Homework", "How the Dog Found Himself a New Master", "Taro's Reward", "Fair Play", "The Banyan Tree"],
-        "Hindi": ["Vah Chidiya Jo", "Bachpan", "Nadan Dost", "Aksharon Ka Mahatva", "Saathi Haath Badhana"]
-      },
-      "Class 7": {
-        "Mathematics": ["Integers", "Fractions and Decimals", "Simple Equations", "Lines and Angles", "The Triangle and its Properties", "Comparing Quantities", "Rational Numbers", "Perimeter and Area", "Algebraic Expressions"],
-        "Science": ["Nutrition in Plants", "Nutrition in Animals", "Heat", "Acids, Bases and Salts", "Physical and Chemical Changes", "Motion and Time", "Electric Current", "Light"],
-        "English": ["Three Questions", "A Gift of Chappals", "Quality", "Expert Detectives"],
-        "Hindi": ["Hum Panchhi Unmukt Gagan Ke", "Dadi Maa", "Himalaya Ki Betiyan", "Mithaiwala"]
-      },
-      "Class 8": {
-        "Mathematics": ["Rational Numbers", "Linear Equations", "Understanding Quadrilaterals", "Squares and Square Roots", "Cubes and Cube Roots", "Algebraic Expressions", "Mensuration", "Exponents and Powers", "Factorisation"],
-        "Science": ["Crop Production", "Microorganisms", "Coal and Petroleum", "Combustion and Flame", "Force and Pressure", "Friction", "Sound", "Light"],
-        "English": ["The Best Christmas Present", "The Tsunami", "The Summit Within"],
-        "Hindi": ["Dhwani", "Lakh Ki Chudiyan", "Bus Ki Yatra", "Bhagwan Ke Dakiye"]
-      },
-      "Class 9": {
-        "Mathematics": ["Number Systems", "Polynomials", "Coordinate Geometry", "Linear Equations in Two Variables", "Lines and Angles", "Triangles", "Quadrilaterals", "Circles", "Surface Areas and Volumes", "Statistics"],
-        "Science": ["Matter in Our Surroundings", "Is Matter Around Us Pure", "Atoms and Molecules", "Structure of the Atom", "The Fundamental Unit of Life", "Tissues", "Motion", "Force and Laws of Motion", "Gravitation", "Work and Energy", "Sound"],
-        "English": ["The Fun They Had", "The Sound of Music", "The Little Girl", "My Childhood"],
-        "Hindi": ["Do Bailon Ki Katha", "Lhasa Ki Or", "Premchand Ke Phate Joote"]
-      },
-      "Class 10": {
-        "Mathematics": ["Real Numbers", "Polynomials", "Linear Equations", "Quadratic Equations", "Arithmetic Progressions", "Triangles", "Coordinate Geometry", "Trigonometry", "Circles", "Surface Areas and Volumes", "Statistics", "Probability"],
-        "Science": ["Chemical Reactions", "Acids, Bases and Salts", "Metals and Non-metals", "Carbon and its Compounds", "Life Processes", "Control and Coordination", "Heredity", "Light – Reflection and Refraction", "Electricity", "Magnetic Effects"],
-        "English": ["A Letter to God", "Nelson Mandela", "Two Stories about Flying", "Glimpses of India"],
-        "Hindi": ["Mitraata", "Mamta", "Surdas Ke Pad", "Tulsidas Dhanush Bhang"]
-      },
-      "Class 11": {
-        "Physics": ["Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy and Power", "Rotational Motion", "Gravitation", "Solids & Fluids", "Thermodynamics", "Kinetic Theory", "Oscillations", "Waves"],
-        "Chemistry": ["Basic Concepts of Chemistry", "Structure of Atom", "Classification of Elements", "Chemical Bonding", "Thermodynamics", "Equilibrium", "Redox Reactions", "Organic Chemistry Basics", "Hydrocarbons"],
-        "Mathematics": ["Sets", "Relations and Functions", "Trigonometric Functions", "Complex Numbers", "Linear Inequalities", "Permutations and Combinations", "Binomial Theorem", "Sequences and Series", "Straight Lines", "Conic Sections", "Limits and Derivatives", "Probability"],
-        "Biology": ["The Living World", "Biological Classification", "Plant Kingdom", "Animal Kingdom", "Cell: The Unit of Life", "Biomolecules", "Cell Cycle", "Photosynthesis", "Respiration in Plants"],
-        "English": ["The Portrait of a Lady", "We're Not Afraid to Die", "Discovering Tut", "Silk Road"],
-        "General Hindi": ["Bharatvarsh Unnati Kaise Ho Sakti Hai", "Kabir Sakhi", "Surdas Bhramargeet"]
-      },
-      "Class 12": {
-        "Physics": ["Electric Charges and Fields", "Electrostatic Potential", "Current Electricity", "Moving Charges and Magnetism", "Electromagnetic Induction", "Alternating Current", "Ray Optics", "Wave Optics", "Dual Nature", "Atoms & Nuclei", "Semiconductors"],
-        "Chemistry": ["Solutions", "Electrochemistry", "Chemical Kinetics", "d- and f-Block Elements", "Coordination Compounds", "Haloalkanes", "Alcohols, Phenols & Ethers", "Aldehydes & Ketones", "Amines", "Biomolecules"],
-        "Mathematics": ["Relations and Functions", "Inverse Trigonometry", "Matrices", "Determinants", "Continuity & Differentiability", "Integrals", "Differential Equations", "Vector Algebra", "3D Geometry", "Probability"],
-        "Biology": ["Sexual Reproduction in Plants", "Human Reproduction", "Principles of Inheritance", "Molecular Basis of Inheritance", "Evolution", "Human Health & Disease", "Biotechnology", "Ecosystem"],
-        "English": ["The Last Lesson", "Lost Spring", "Deep Water", "The Rattrap", "Indigo"],
-        "General Hindi": ["Rashtra Ka Swaroop", "Pawan Dootika", "Kaikeyi Ka Anutaap"]
-      }
+      "Class 6": { "Mathematics": ["Knowing Our Numbers", "Whole Numbers", "Playing with Numbers", "Integers", "Fractions", "Decimals", "Mensuration", "Algebra"], "Science": ["Components of Food", "Sorting Materials", "Getting to Know Plants", "Body Movements", "Light, Shadows & Reflections", "Electricity & Circuits"], "English": ["Who Did Patrick's Homework", "Taro's Reward", "Fair Play", "The Banyan Tree"], "Hindi": ["Vah Chidiya Jo", "Bachpan", "Nadan Dost", "Saathi Haath Badhana"] },
+      "Class 7": { "Mathematics": ["Integers", "Fractions & Decimals", "Simple Equations", "Lines & Angles", "Triangles", "Comparing Quantities", "Perimeter & Area"], "Science": ["Nutrition in Plants", "Heat", "Acids, Bases & Salts", "Motion & Time", "Electric Current", "Light"], "English": ["Three Questions", "A Gift of Chappals", "Quality"], "Hindi": ["Hum Panchhi Unmukt Gagan Ke", "Dadi Maa", "Mithaiwala"] },
+      "Class 8": { "Mathematics": ["Rational Numbers", "Linear Equations", "Quadrilaterals", "Squares & Roots", "Algebraic Expressions", "Mensuration", "Factorisation"], "Science": ["Crop Production", "Microorganisms", "Force & Pressure", "Friction", "Sound", "Light"], "English": ["The Best Christmas Present", "The Tsunami", "The Summit Within"], "Hindi": ["Dhwani", "Lakh Ki Chudiyan", "Bus Ki Yatra"] },
+      "Class 9": { "Mathematics": ["Number Systems", "Polynomials", "Coordinate Geometry", "Linear Equations", "Lines & Angles", "Triangles", "Circles", "Statistics"], "Science": ["Matter in Our Surroundings", "Atoms & Molecules", "Structure of Atom", "Cell", "Tissues", "Motion", "Force & Laws", "Gravitation", "Work & Energy", "Sound"], "English": ["The Fun They Had", "The Sound of Music", "My Childhood"], "Hindi": ["Do Bailon Ki Katha", "Lhasa Ki Or", "Premchand Ke Phate Joote"] },
+      "Class 10": { "Mathematics": ["Real Numbers", "Polynomials", "Linear Equations", "Quadratic Equations", "Arithmetic Progressions", "Triangles", "Trigonometry", "Circles", "Surface Areas", "Statistics"], "Science": ["Chemical Reactions", "Acids, Bases & Salts", "Metals & Non-metals", "Carbon & Compounds", "Life Processes", "Control & Coordination", "Heredity", "Light", "Electricity", "Magnetic Effects"], "English": ["A Letter to God", "Nelson Mandela", "Glimpses of India"], "Hindi": ["Mitraata", "Mamta", "Surdas Ke Pad"] },
+      "Class 11": { "Physics": ["Units & Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy & Power", "Rotational Motion", "Gravitation", "Solids & Fluids", "Thermodynamics", "Kinetic Theory", "Oscillations", "Waves"], "Chemistry": ["Basic Concepts", "Structure of Atom", "Periodicity", "Chemical Bonding", "Thermodynamics", "Equilibrium", "Redox Reactions", "Organic Basics", "Hydrocarbons"], "Mathematics": ["Sets", "Relations & Functions", "Trigonometry", "Complex Numbers", "Linear Inequalities", "Permutations & Combinations", "Binomial Theorem", "Sequences & Series", "Straight Lines", "Conic Sections", "Limits & Derivatives", "Probability"], "Biology": ["The Living World", "Biological Classification", "Plant Kingdom", "Animal Kingdom", "Cell: The Unit of Life", "Biomolecules", "Cell Cycle", "Photosynthesis", "Respiration"], "English": ["The Portrait of a Lady", "We're Not Afraid to Die", "Discovering Tut", "Silk Road"], "General Hindi": ["Bharatvarsh Unnati Kaise Ho Sakti Hai", "Kabir Sakhi", "Surdas Bhramargeet"] },
+      "Class 12": { "Physics": ["Electric Charges & Fields", "Electrostatic Potential", "Current Electricity", "Moving Charges & Magnetism", "EMI", "Alternating Current", "Ray Optics", "Wave Optics", "Dual Nature", "Atoms & Nuclei", "Semiconductors"], "Chemistry": ["Solutions", "Electrochemistry", "Chemical Kinetics", "d- & f-Block", "Coordination Compounds", "Haloalkanes", "Alcohols & Phenols", "Aldehydes & Ketones", "Amines", "Biomolecules"], "Mathematics": ["Relations & Functions", "Inverse Trig", "Matrices", "Determinants", "Continuity & Differentiability", "Integrals", "Differential Equations", "Vectors", "3D Geometry", "Probability"], "Biology": ["Sexual Reproduction", "Human Reproduction", "Inheritance", "Molecular Basis", "Evolution", "Human Health", "Biotechnology", "Ecosystem"], "English": ["The Last Lesson", "Lost Spring", "Deep Water", "Indigo"], "General Hindi": ["Rashtra Ka Swaroop", "Pawan Dootika", "Kaikeyi Ka Anutaap"] }
     };
 
-    let currentClass = localStorage.getItem('st_class_v9') || "";
+    let currentClass = localStorage.getItem('st_class_v10') || "";
     let currentSubject = "";
     let currentChapter = "";
     let currentVideos = [];
@@ -431,37 +390,32 @@
 
     function pickClass(cls) {
       currentClass = cls;
-      localStorage.setItem('st_class_v9', cls);
+      localStorage.setItem('st_class_v10', cls);
       document.getElementById('onboardModal').style.display = 'none';
       applyClass();
     }
 
     function applyClass() {
-      document.getElementById('classBadge').textContent = `${currentClass} ▾`;
-      document.getElementById('heroClassStat').textContent = currentClass.replace('Class ', '') + 'th';
-      document.getElementById('homeSubjTitle').textContent = `Subjects (${currentClass})`;
-
+      document.getElementById('batchPill').textContent = `${currentClass} Batch ▾`;
       const subs = Object.keys(SYLLABUS[currentClass]);
       currentSubject = subs[0];
 
-      const homeList = document.getElementById('homeSubjectList');
-      homeList.innerHTML = '';
+      const hs = document.getElementById('homeSubjects');
+      hs.innerHTML = '';
       subs.forEach(s => {
-        const chCount = SYLLABUS[currentClass][s].length;
-        const row = document.createElement('div');
-        row.className = 'subj-row';
-        row.onclick = () => { currentSubject = s; showView('lec'); renderSubjectBar(); renderChapters(); };
-        row.innerHTML = `<div><strong>${s}</strong><span>${chCount} Chapters • 10 Teachers Each</span></div><div class="go-tag">Open →</div>`;
-        homeList.appendChild(row);
+        const b = document.createElement('button');
+        b.className = 'tv-card';
+        b.onclick = () => { currentSubject = s; showView('lec'); renderSubjPills(); renderChapters(); };
+        b.innerHTML = `<div class="tag">${currentClass}</div><strong>${s}</strong><small>${SYLLABUS[currentClass][s].length} Chapters • 10 Teachers</small>`;
+        hs.appendChild(b);
       });
-
-      renderSubjectBar();
+      renderSubjPills();
       renderChapters();
     }
 
-    function showView(view) {
-      const isHome = view === 'home';
-      document.getElementById('homeView').style.display = isHome ? 'grid' : 'none';
+    function showView(v) {
+      const isHome = v === 'home';
+      document.getElementById('homeView').style.display = isHome ? 'flex' : 'none';
       document.getElementById('lecView').style.display = isHome ? 'none' : 'grid';
       document.getElementById('navHome').classList.toggle('active', isHome);
       document.getElementById('navLec').classList.toggle('active', !isHome);
@@ -478,107 +432,104 @@
     }
 
     function switchRight(tab) {
-      document.getElementById('rightList').style.display = tab === 'lec' ? 'flex' : 'none';
-      document.getElementById('backRow').style.display = (tab === 'lec' && currentChapter) ? 'flex' : 'none';
-      document.getElementById('guruBox').style.display = tab === 'guru' ? 'flex' : 'none';
-      document.getElementById('assistantBox').style.display = tab === 'assistant' ? 'flex' : 'none';
-      document.getElementById('rtabLec').classList.toggle('active', tab === 'lec');
-      document.getElementById('rtabGuru').classList.toggle('active', tab === 'guru');
-      document.getElementById('rtabAst').classList.toggle('active', tab === 'assistant');
+      document.getElementById('listBox').style.display = tab === 'lec' ? 'flex' : 'none';
+      document.getElementById('backStrip').style.display = (tab === 'lec' && currentChapter) ? 'flex' : 'none';
+      document.getElementById('guruPane').style.display = tab === 'guru' ? 'flex' : 'none';
+      document.getElementById('astPane').style.display = tab === 'assistant' ? 'flex' : 'none';
+      document.getElementById('rtLec').classList.toggle('active', tab === 'lec');
+      document.getElementById('rtGuru').classList.toggle('active', tab === 'guru');
+      document.getElementById('rtAst').classList.toggle('active', tab === 'assistant');
     }
 
-    function renderSubjectBar() {
-      const bar = document.getElementById('lecSubjectBar');
-      bar.innerHTML = '';
+    function renderSubjPills() {
+      const p = document.getElementById('subjPills');
+      p.innerHTML = '';
       Object.keys(SYLLABUS[currentClass]).forEach(s => {
         const b = document.createElement('button');
-        b.className = 's-pill' + (s === currentSubject ? ' active' : '');
+        b.className = 'sp' + (s === currentSubject ? ' active' : '');
         b.textContent = s;
-        b.onclick = () => { currentSubject = s; currentChapter = ''; renderSubjectBar(); renderChapters(); };
-        bar.appendChild(b);
+        b.onclick = () => { currentSubject = s; currentChapter = ''; renderSubjPills(); renderChapters(); };
+        p.appendChild(b);
       });
     }
 
     function renderChapters() {
       currentChapter = '';
-      document.getElementById('backRow').style.display = 'none';
-      const list = document.getElementById('rightList');
-      list.innerHTML = '';
-      const chs = SYLLABUS[currentClass][currentSubject] || [];
-      chs.forEach((ch, idx) => {
+      document.getElementById('backStrip').style.display = 'none';
+      const box = document.getElementById('listBox');
+      box.innerHTML = '';
+      (SYLLABUS[currentClass][currentSubject] || []).forEach((ch, i) => {
         const btn = document.createElement('button');
-        btn.className = 'ch-item';
-        btn.onclick = () => loadVideos(ch);
-        btn.innerHTML = `<div class="ch-badge">${idx + 1}</div><div><strong>${ch}</strong><span>${currentClass} • ${currentSubject} • 10 Teachers</span></div>`;
-        list.appendChild(btn);
+        btn.className = 'item-btn';
+        btn.onclick = () => loadLectures(ch);
+        btn.innerHTML = `<div class="num">${i+1}</div><div><strong>${ch}</strong><small>${currentClass} • ${currentSubject} • 10 Teachers</small></div>`;
+        box.appendChild(btn);
       });
     }
 
-    async function loadVideos(chapter) {
-      currentChapter = chapter;
-      document.getElementById('backRow').style.display = 'flex';
-      document.getElementById('chLabel').textContent = `${chapter} (10 Sir)`;
-      const list = document.getElementById('rightList');
-      list.innerHTML = '<div style="padding:12px;color:#64748b;font-size:12px;">10 Teachers ke lectures load ho rahe hain...</div>';
-
+    async function loadLectures(ch) {
+      currentChapter = ch;
+      document.getElementById('backStrip').style.display = 'flex';
+      document.getElementById('chNameLabel').textContent = `${ch} (10 Sir)`;
+      const box = document.getElementById('listBox');
+      box.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12px;">Loading 10 teachers lectures...</div>';
       try {
-        const q = `${currentClass} ${currentSubject} ${chapter} one shot lecture`;
+        const q = `${currentClass} ${currentSubject} ${ch} one shot lecture`;
         const res = await fetch(`${WORKER_URL}${YT_EP}?q=${encodeURIComponent(q)}&videoEmbeddable=true`);
         const data = await res.json();
-        const items = (data.items || []).slice(0, 10);
-        currentVideos = items.map((it, i) => ({
+        currentVideos = (data.items || []).slice(0, 10).map((it, i) => ({
           vid: (it.id && it.id.videoId) || (typeof it.id === 'string' ? it.id : ''),
-          title: it.snippet?.title || `${chapter} Lecture ${i + 1}`,
-          ch: it.snippet?.channelTitle || 'YouTube Educator',
-          thumb: it.snippet?.thumbnails?.medium?.url || it.snippet?.thumbnails?.default?.url || ''
+          title: it.snippet?.title || `${ch} Lecture ${i+1}`,
+          ch: it.snippet?.channelTitle || 'YouTube',
+          thumb: it.snippet?.thumbnails?.medium?.url || ''
         })).filter(v => v.vid);
 
         if (!currentVideos.length) {
-          list.innerHTML = '<div style="padding:12px;color:#dc2626;font-size:12px;">Is chapter ke videos abhi nahi mile. Thodi der baad try karein.</div>';
+          box.innerHTML = '<div style="padding:12px;color:#f87171;font-size:12px;">No embeddable videos found.</div>';
           return;
         }
-        list.innerHTML = '';
-        currentVideos.forEach((v, idx) => {
+        box.innerHTML = '';
+        currentVideos.forEach((v, i) => {
           const btn = document.createElement('button');
-          btn.className = 'ch-item';
-          btn.onclick = () => playVideo(idx);
+          btn.className = 'item-btn';
+          btn.onclick = () => playVideo(i);
           const img = document.createElement('img');
-          img.className = 'v-thumb'; img.src = v.thumb; img.alt = v.title;
-          const div = document.createElement('div');
-          div.innerHTML = `<strong>${idx + 1}. ${v.title}</strong><span>${v.ch}</span>`;
-          btn.appendChild(img); btn.appendChild(div);
-          list.appendChild(btn);
+          img.className = 'thumb'; img.src = v.thumb; img.alt = v.title;
+          const d = document.createElement('div');
+          d.innerHTML = `<strong>${i+1}. ${v.title}</strong><small>${v.ch}</small>`;
+          btn.appendChild(img); btn.appendChild(d);
+          box.appendChild(btn);
         });
       } catch (e) {
-        list.innerHTML = '<div style="padding:12px;color:#dc2626;font-size:12px;">Worker API connect nahi hua.</div>';
+        box.innerHTML = '<div style="padding:12px;color:#f87171;font-size:12px;">Worker API error.</div>';
       }
     }
 
-    function playVideo(idx) {
-      const v = currentVideos[idx];
+    function playVideo(i) {
+      const v = currentVideos[i];
       if (!v) return;
-      document.getElementById('videoPlaceholder').style.display = 'none';
-      const iframe = document.getElementById('ytPlayer');
-      iframe.style.display = 'block';
-      iframe.src = `https://www.youtube.com/embed/${v.vid}?autoplay=1&rel=0`;
+      document.getElementById('vEmpty').style.display = 'none';
+      const fr = document.getElementById('ytPlayer');
+      fr.style.display = 'block';
+      fr.src = `https://www.youtube.com/embed/${v.vid}?autoplay=1&rel=0`;
       document.getElementById('nowTitle').textContent = v.title;
       document.getElementById('nowSub').textContent = `${currentClass} • ${currentSubject} • ${v.ch}`;
-      const fb = document.getElementById('ytFallbackBtn');
-      fb.href = `https://www.youtube.com/watch?v=${v.vid}`;
-      fb.style.display = 'inline-block';
-      document.querySelectorAll('#rightList .ch-item').forEach((c, i) => c.classList.toggle('active', i === idx));
+      const ob = document.getElementById('ytOpenBtn');
+      ob.href = `https://www.youtube.com/watch?v=${v.vid}`;
+      ob.style.display = 'inline-block';
+      document.querySelectorAll('#listBox .item-btn').forEach((el, idx) => el.classList.toggle('active', idx === i));
     }
 
     async function sendAI(mode) {
-      const isGuru = mode === 'guru';
-      const inp = document.getElementById(isGuru ? 'guruInput' : 'assistantInput');
-      const log = document.getElementById(isGuru ? 'guruLog' : 'assistantLog');
+      const isG = mode === 'guru';
+      const inp = document.getElementById(isG ? 'guruInput' : 'astInput');
+      const log = document.getElementById(isG ? 'guruLog' : 'astLog');
       const q = inp.value.trim();
       if (!q) return;
       inp.value = '';
       log.innerHTML += `<div class="msg user">${q}</div>`;
       log.scrollTop = log.scrollHeight;
-      const prompt = isGuru
+      const prompt = isG
         ? `Student (${currentClass}, ${currentSubject}, ${currentChapter}) doubt: ${q}. Reply simply in Hinglish.`
         : `Personal AI Assistant for ${currentClass} student: ${q}`;
       try {
@@ -598,7 +549,7 @@
     }
 
     document.getElementById('guruInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAI('guru'); });
-    document.getElementById('assistantInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAI('assistant'); });
+    document.getElementById('astInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAI('assistant'); });
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>

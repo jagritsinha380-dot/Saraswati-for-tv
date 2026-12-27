@@ -1,8 +1,8 @@
 {
-  "name": "Saraswati TV — Ansh Kumar Sinha",
+  "name": "Saraswati TV — PW Style TV App",
   "short_name": "Saraswati TV",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a"
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19"
 }
