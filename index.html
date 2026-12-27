@@ -234,6 +234,70 @@
       .lec-grid { grid-template-columns: 1fr; }
       .video-frame { aspect-ratio: 16 / 9; flex: none; }
     }
+
+    /* Super-visible TV Remote Focus Ring */
+    .rail-btn:focus, .tv-card:focus, .cls-btn:focus, .sp:focus, .rtab:focus,
+    .item-btn:focus, .batch-pill:focus, .btn-primary:focus, .btn-ghost:focus,
+    .yt-open:focus, .back-strip button:focus {
+      outline: 3px solid #facc15 !important;
+      outline-offset: 2px;
+      border-color: #facc15 !important;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35), 0 0 18px rgba(250, 204, 21, 0.45) !important;
+      transform: scale(1.02);
+      z-index: 5;
+      position: relative;
+    }
+
+
+    .mic-btn {
+      background: #2563eb; color: #fff; border: 2px solid transparent; border-radius: 8px;
+      padding: 8px 11px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .mic-btn:hover, .mic-btn:focus { border-color: #facc15; outline: none; }
+    .mic-btn.listening { background: #dc2626; animation: pulseMic 1s infinite; }
+    .spk-btn {
+      background: transparent; color: #facc15; border: 1px solid rgba(250,204,21,0.4);
+      border-radius: 6px; padding: 2px 7px; font-size: 10.5px; margin-left: 6px; cursor: pointer;
+    }
+    .voice-status { font-size: 10.5px; color: #94a3b8; min-height: 14px; }
+    @keyframes pulseMic { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+
+    .kbd-open-btn {
+      background: #f59e0b; color: #0f172a; border: 2px solid transparent; border-radius: 8px;
+      padding: 8px 10px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .kbd-open-btn:hover, .kbd-open-btn:focus { border-color: #facc15; outline: none; }
+
+    .tv-kbd-modal {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(7, 10, 18, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .tv-kbd-box {
+      width: 100%; max-width: 740px; background: #131b2e;
+      border: 2px solid #facc15; border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .tv-kbd-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tv-kbd-top strong { color: #facc15; font-size: 14px; }
+    .tv-kbd-preview {
+      width: 100%; background: #070a12; color: #fff; border: 2px solid rgba(250,204,21,0.45);
+      border-radius: 10px; padding: 10px 12px; font-size: 16px;
+    }
+    .tv-kbd-rows { display: flex; flex-direction: column; gap: 6px; }
+    .tv-kbd-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+    .tv-kbd-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 2px; }
+    .tv-key {
+      background: #1a243d; color: #f8fafc; border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 9px; padding: 10px 4px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .tv-key:hover, .tv-key:focus {
+      background: #2563eb; border-color: #facc15; outline: none; transform: scale(1.03);
+    }
+    .tv-key.accent { background: #10b981; color: #052e16; }
+    .tv-key.warn { background: #dc2626; color: #fff; }
+
   </style>
 </head>
 <body>
@@ -350,11 +414,11 @@
 
           <div class="ai-pane" id="guruPane">
             <div class="ai-log" id="guruLog"><div class="msg ai">Namaste! Main AI Guru hoon. Kisi bhi topic ka doubt poochhein.</div></div>
-            <div class="ai-in"><input id="guruInput" type="text" placeholder="Doubt likhein..." /><button onclick="sendAI('guru')">Send</button></div>
+            <div class="ai-in"><button type="button" class="mic-btn" id="guruMic" onclick="startVoice('guru')" title="Bol kar poochhein">🎤 Bolen</button><button type="button" class="kbd-open-btn" onclick="openTvKeyboard('guru')">⌨️ TV Key</button><input id="guruInput" type="text" placeholder="Doubt likhein, mic ya TV key dabayein..." /><button onclick="sendAI('guru')">Send</button></div><div class="voice-status" id="guruVoiceStatus"><label style="cursor:pointer;"><input type="checkbox" id="autoSpeakToggle" checked /> Jawab bol kar sunayein</label></div>
           </div>
           <div class="ai-pane" id="astPane">
             <div class="ai-log" id="astLog"><div class="msg ai">Hello! Main aapka Personal AI Assistant hoon — timetable aur revision plan ke liye poochhein.</div></div>
-            <div class="ai-in"><input id="astInput" type="text" placeholder="Study plan poochhein..." /><button onclick="sendAI('assistant')">Send</button></div>
+            <div class="ai-in"><button type="button" class="mic-btn" id="astMic" onclick="startVoice('assistant')" title="Bol kar poochhein">🎤 Bolen</button><button type="button" class="kbd-open-btn" onclick="openTvKeyboard('assistant')">⌨️ TV Key</button><input id="astInput" type="text" placeholder="Study plan poochhein, mic ya TV key dabayein..." /><button onclick="sendAI('assistant')">Send</button></div><div class="voice-status" id="astVoiceStatus">🎤 Hindi / English voice input ready</div>
           </div>
         </div>
       </section>
@@ -538,10 +602,7 @@
           body: JSON.stringify({ prompt })
         });
         const data = await res.json();
-        const a = document.createElement('div');
-        a.className = 'msg ai';
-        a.textContent = data.reply || data.text || JSON.stringify(data);
-        log.appendChild(a);
+        appendAIMessage(log, data.reply || data.text || JSON.stringify(data));
       } catch (e) {
         log.innerHTML += `<div class="msg ai">Network error. Worker check karein.</div>`;
       }
@@ -550,7 +611,344 @@
 
     document.getElementById('guruInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAI('guru'); });
     document.getElementById('astInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAI('assistant'); });
-    window.addEventListener('DOMContentLoaded', initApp);
+    
+    
+    // ====== VOICE INPUT (MIC) & VOICE REPLY (TTS) ======
+    let activeRecognizer = null;
+
+    function speakReply(text) {
+      const toggle = document.getElementById('autoSpeakToggle');
+      if (!toggle || !toggle.checked) return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hi-IN';
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function appendAIMessage(log, text) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg ai';
+      const span = document.createElement('span');
+      span.textContent = text;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'spk-btn';
+      btn.textContent = '🔊';
+      btn.title = 'Sunayein';
+      btn.onclick = () => {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'hi-IN';
+          window.speechSynthesis.speak(u);
+        }
+      };
+      wrap.appendChild(span);
+      wrap.appendChild(btn);
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+      speakReply(text);
+    }
+
+    function startVoice(mode) {
+      const isG = mode === 'guru';
+      const micBtn = document.getElementById(isG ? 'guruMic' : 'astMic');
+      const input = document.getElementById(isG ? 'guruInput' : 'astInput');
+      const status = document.getElementById(isG ? 'guruVoiceStatus' : 'astVoiceStatus');
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        if (status) status.textContent = 'Is browser/TV mein mic API support nahi hai. Text ya remote se likhein.';
+        return;
+      }
+
+      if (activeRecognizer) {
+        try { activeRecognizer.stop(); } catch (_) {}
+      }
+
+      const rec = new SpeechRec();
+      activeRecognizer = rec;
+      rec.lang = 'hi-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      micBtn.classList.add('listening');
+      micBtn.textContent = '🎙️ Sun raha...';
+
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        input.value = transcript;
+        if (transcript.trim()) {
+          sendAI(mode);
+        }
+      };
+
+      rec.onerror = () => {
+        if (status) status.textContent = 'Mic permission ya network check karein.';
+      };
+
+      rec.onend = () => {
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎤 Bolen';
+      };
+
+      rec.start();
+    }
+
+
+    // ====== ON-SCREEN SMART TV KEYBOARD ======
+    let tvKbdTarget = 'guru';
+    const TV_ROWS = [
+      ['1','2','3','4','5','6','7','8','9','0'],
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l','?'],
+      ['z','x','c','v','b','n','m',',','.','!']
+    ];
+
+    function buildTvKeyboard() {
+      const wrap = document.getElementById('tvKbdRows');
+      if (!wrap || wrap.childElementCount) return;
+      TV_ROWS.forEach(row => {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'tv-kbd-row';
+        row.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tv-key';
+          btn.textContent = ch;
+          btn.onclick = () => tvKbdType(ch);
+          rDiv.appendChild(btn);
+        });
+        wrap.appendChild(rDiv);
+      });
+    }
+
+    function openTvKeyboard(mode) {
+      tvKbdTarget = mode || 'guru';
+      buildTvKeyboard();
+      const srcInput = document.getElementById(tvKbdTarget === 'guru' ? 'guruInput' : 'astInput');
+      const preview = document.getElementById('tvKbdPreview');
+      document.getElementById('tvKbdTitle').textContent = `TV Keyboard — ${tvKbdTarget === 'guru' ? 'AI Guru' : 'Personal AI Assistant'}`;
+      preview.value = srcInput ? srcInput.value : '';
+      document.getElementById('tvKbdModal').style.display = 'flex';
+      setTimeout(() => {
+        const firstKey = document.querySelector('#tvKbdRows .tv-key');
+        if (firstKey) firstKey.focus();
+      }, 60);
+    }
+
+    function closeTvKeyboard() {
+      document.getElementById('tvKbdModal').style.display = 'none';
+      const srcInput = document.getElementById(tvKbdTarget === 'guru' ? 'guruInput' : 'astInput');
+      if (srcInput) srcInput.focus();
+    }
+
+    function tvKbdType(ch) {
+      const preview = document.getElementById('tvKbdPreview');
+      preview.value += ch;
+      syncTvKbdInput();
+    }
+
+    function tvKbdSpace() {
+      const preview = document.getElementById('tvKbdPreview');
+      preview.value += ' ';
+      syncTvKbdInput();
+    }
+
+    function tvKbdBackspace() {
+      const preview = document.getElementById('tvKbdPreview');
+      preview.value = preview.value.slice(0, -1);
+      syncTvKbdInput();
+    }
+
+    function tvKbdClear() {
+      const preview = document.getElementById('tvKbdPreview');
+      preview.value = '';
+      syncTvKbdInput();
+    }
+
+    function syncTvKbdInput() {
+      const preview = document.getElementById('tvKbdPreview');
+      const srcInput = document.getElementById(tvKbdTarget === 'guru' ? 'guruInput' : 'astInput');
+      if (srcInput) srcInput.value = preview.value;
+    }
+
+    function tvKbdSend() {
+      syncTvKbdInput();
+      const mode = tvKbdTarget;
+      closeTvKeyboard();
+      sendAI(mode);
+    }
+
+    // Open TV keyboard on input click/OK on TV if desired (keep manual button + focus support)
+    ['guruInput', 'astInput'].forEach((id, idx) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !el.value.trim()) {
+          e.preventDefault();
+          openTvKeyboard(idx === 0 ? 'guru' : 'assistant');
+        }
+      });
+    });
+
+    // ====== SMART TV REMOTE (D-PAD) NAVIGATION ======
+    function getVisibleFocusable() {
+      const kbdModal = document.getElementById('tvKbdModal');
+      const modal = document.getElementById('onboardModal');
+      let root = document;
+      if (kbdModal && getComputedStyle(kbdModal).display !== 'none') {
+        root = kbdModal;
+      } else if (modal && getComputedStyle(modal).display !== 'none') {
+        root = modal;
+      }
+      const candidates = Array.from(root.querySelectorAll(
+        'button, a[href], input, [tabindex="0"]'
+      ));
+      return candidates.filter(el => {
+        if (el.disabled) return false;
+        const style = getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      });
+    }
+
+    function moveFocus(dir) {
+      const items = getVisibleFocusable();
+      if (!items.length) return;
+
+      const active = document.activeElement;
+      if (!items.includes(active)) {
+        items[0].focus();
+        items[0].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        return;
+      }
+
+      const aRect = active.getBoundingClientRect();
+      const ax = aRect.left + aRect.width / 2;
+      const ay = aRect.top + aRect.height / 2;
+
+      let best = null;
+      let bestScore = Infinity;
+
+      for (const el of items) {
+        if (el === active) continue;
+        const r = el.getBoundingClientRect();
+        const bx = r.left + r.width / 2;
+        const by = r.top + r.height / 2;
+        const dx = bx - ax;
+        const dy = by - ay;
+
+        let valid = false;
+        let primary = 0, secondary = 0;
+
+        if (dir === 'down' && dy > 10) {
+          valid = true; primary = dy; secondary = Math.abs(dx);
+        } else if (dir === 'up' && dy < -10) {
+          valid = true; primary = -dy; secondary = Math.abs(dx);
+        } else if (dir === 'right' && dx > 10) {
+          valid = true; primary = dx; secondary = Math.abs(dy);
+        } else if (dir === 'left' && dx < -10) {
+          valid = true; primary = -dx; secondary = Math.abs(dy);
+        }
+
+        if (valid) {
+          const score = primary + secondary * 2.2;
+          if (score < bestScore) {
+            bestScore = score;
+            best = el;
+          }
+        }
+      }
+
+      if (best) {
+        best.focus();
+        best.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      const isInput = tag === 'INPUT' || tag === 'TEXTAREA';
+
+      if (e.key === 'ArrowDown') {
+        if (!isInput) { e.preventDefault(); moveFocus('down'); }
+      } else if (e.key === 'ArrowUp') {
+        if (!isInput) { e.preventDefault(); moveFocus('up'); }
+      } else if (e.key === 'ArrowRight') {
+        if (!isInput) { e.preventDefault(); moveFocus('right'); }
+      } else if (e.key === 'ArrowLeft') {
+        if (!isInput) { e.preventDefault(); moveFocus('left'); }
+      } else if (e.key === 'Enter' && !isInput) {
+        if (document.activeElement && document.activeElement.click) {
+          document.activeElement.click();
+        }
+      } else if ((e.key === 'Escape' || e.key === 'Backspace') && !isInput) {
+        const backBtn = document.querySelector('#backStrip button');
+        const backVisible = document.getElementById('backStrip') && getComputedStyle(document.getElementById('backStrip')).display !== 'none';
+        if (backVisible && backBtn) {
+          e.preventDefault();
+          backBtn.click();
+        }
+      }
+    });
+
+    // Make sure dynamically rendered buttons are focusable and auto-focus first chapter/video
+    const origShowView = showView;
+    showView = function(v) {
+      origShowView(v);
+      setTimeout(() => {
+        if (v === 'lec') {
+          const firstCh = document.querySelector('#listBox .item-btn');
+          if (firstCh) { firstCh.focus(); firstCh.scrollIntoView({ block: 'nearest' }); }
+        }
+      }, 80);
+    };
+
+    const origRenderChapters = renderChapters;
+    renderChapters = function() {
+      origRenderChapters();
+      document.querySelectorAll('#listBox .item-btn').forEach(b => b.setAttribute('tabindex', '0'));
+      setTimeout(() => {
+        const firstCh = document.querySelector('#listBox .item-btn');
+        if (firstCh) firstCh.focus();
+      }, 60);
+    };
+
+    const origLoadLectures = loadLectures;
+    loadLectures = async function(ch) {
+      await origLoadLectures(ch);
+      document.querySelectorAll('#listBox .item-btn').forEach(b => b.setAttribute('tabindex', '0'));
+      setTimeout(() => {
+        const firstVid = document.querySelector('#listBox .item-btn');
+        if (firstVid) firstVid.focus();
+      }, 80);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => { initApp(); setTimeout(() => { const f = getVisibleFocusable()[0]; if (f) f.focus(); }, 150); });
   </script>
+
+  <!-- On-Screen Smart TV Keyboard (Remote D-Pad Friendly) -->
+  <div class="tv-kbd-modal" id="tvKbdModal" role="dialog" aria-label="TV Keyboard">
+    <div class="tv-kbd-box">
+      <div class="tv-kbd-top">
+        <strong id="tvKbdTitle">TV Keyboard — AI Guru</strong>
+        <button type="button" class="tv-key warn" style="padding:6px 12px;" onclick="closeTvKeyboard()">✕ Close</button>
+      </div>
+      <input type="text" id="tvKbdPreview" class="tv-kbd-preview" placeholder="Remote se letters chunein..." />
+      <div class="tv-kbd-rows" id="tvKbdRows"></div>
+      <div class="tv-kbd-actions">
+        <button type="button" class="tv-key" onclick="tvKbdSpace()">Space</button>
+        <button type="button" class="tv-key warn" onclick="tvKbdBackspace()">⌫ Delete</button>
+        <button type="button" class="tv-key" onclick="tvKbdClear()">Clear</button>
+        <button type="button" class="tv-key" onclick="startVoice(tvKbdTarget); closeTvKeyboard();">🎤 Bolen</button>
+        <button type="button" class="tv-key accent" onclick="tvKbdSend()">Send ➤</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
