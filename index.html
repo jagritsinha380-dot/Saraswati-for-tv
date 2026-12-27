@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>सरस्वती टीवी v21 — Smart AI Agents Edition — Free Hub Smart TV App</title>
+  <title>Saraswati TV v22 — Full English + Hindi + Hinglish (UPMSP / CBSE / ICSE) — Free Hub Smart TV App</title>
   <link rel="icon" type="image/png" href="saraswati_founder_hero.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0f19" />
@@ -284,7 +284,8 @@
       <div class="step-title">1. माध्यम / भाषा (Language)</div>
       <div class="pick-row" id="langRow">
         <button class="pick-btn active" data-lang="both" onclick="selectLang(this)">हिंदी + English</button>
-        <button class="pick-btn" data-lang="hi" onclick="selectLang(this)">पूरा हिंदी</button>
+        <button class="pick-btn" data-lang="hi" onclick="selectLang(this)">पूरा हिंदी (Hindi)</button>
+        <button class="pick-btn" data-lang="en" onclick="selectLang(this)">Full English (UP Board / CBSE / ICSE)</button>
       </div>
 
       <div class="step-title">2. बोर्ड (Board)</div>
@@ -677,6 +678,205 @@
         return;
       }
       await _origSendTheaterAI();
+    };
+
+    
+    // ====== TRILINGUAL SUPPORT (v22: हिंदी + English | पूरा हिंदी | Full English) ======
+    const I18N_UI = {
+      en: {
+        navHome: '🏠 Home',
+        navLec: '📺 Lectures & CatchUp',
+        navDpp: '📝 Chapter DPP',
+        navTests: '⏱️ Tests & Boards',
+        navBooks: '📚 Books & 10-Yr PYQ',
+        navAi: '🤖 AI Guru',
+        navChange: '🔄 Change Batch / Class',
+        langBadge: '🌐 Full English',
+        hubGreet: 'Namaste, Ansh Kumar Sinha!',
+        hubDesc: 'Top free lectures, weekly mock tests, CatchUp tracking, and instant AI doubt support in one place.',
+        btnOpenLec: '▶ Open Lectures',
+        btnOpenTest: '⏱️ Take Test',
+        btnOpenAi: '🤖 AI Guru',
+        lblDaily: 'Daily Score',
+        lblDone: 'Classes Done',
+        lblStreak: 'Streak',
+        mChapters: 'Chapters (CatchUp)',
+        mTeachers: '10 Teachers',
+        btnSubmitDpp: 'Submit DPP',
+        btnSubmitExam: 'Submit Exam',
+        voiceReady: 'Mic ready (English / Hindi)',
+        autoSpeak: 'Auto-speak replies',
+        btnStop: '🔇 Stop',
+        btnSend: 'Send',
+        placeholderAi: 'Type or speak your question...',
+        restartSub: 'Break your missed chapters into daily targets and finish them easily.'
+      },
+      hi: {
+        navHome: '🏠 मुख्य पृष्ठ',
+        navLec: '📺 लेक्चर व कैचअप',
+        navDpp: '📝 अध्याय डीपीपी',
+        navTests: '⏱️ टेस्ट व बोर्ड',
+        navBooks: '📚 किताबें व 10-Yr PYQ',
+        navAi: '🤖 एआई गुरु',
+        navChange: '🔄 बैच / कक्षा बदलें',
+        langBadge: '🌐 पूरा हिंदी',
+        hubGreet: 'नमस्ते, अंश कुमार सिन्हा!',
+        hubDesc: 'आज के टॉप फ्री लेक्चर, साप्ताहिक मॉक टेस्ट, कैचअप और तुरंत एआई संशय समाधान एक ही जगह।',
+        btnOpenLec: '▶ लेक्चर खोलें',
+        btnOpenTest: '⏱️ टेस्ट दें',
+        btnOpenAi: '🤖 एआई गुरु',
+        lblDaily: 'दैनिक स्कोर',
+        lblDone: 'कक्षाएँ पूर्ण',
+        lblStreak: 'लगातार दिन',
+        mChapters: 'अध्याय (कैचअप)',
+        mTeachers: '10 शिक्षक',
+        btnSubmitDpp: 'डीपीपी जमा करें',
+        btnSubmitExam: 'परीक्षा जमा करें',
+        voiceReady: 'माइक तैयार',
+        autoSpeak: 'स्वतः बोलें',
+        btnStop: '🔇 रोकें',
+        btnSend: 'भेजें',
+        placeholderAi: 'प्रश्न लिखें या बोलें...',
+        restartSub: 'छूटे हुए अध्यायों को दैनिक लक्ष्य में बाँटकर पूरा करें।'
+      },
+      both: {
+        navHome: '🏠 मुख्य पृष्ठ (Home)',
+        navLec: '📺 लेक्चर व कैचअप',
+        navDpp: '📝 अध्याय डीपीपी',
+        navTests: '⏱️ टेस्ट व बोर्ड',
+        navBooks: '📚 किताबें व 10-Yr PYQ',
+        navAi: '🤖 एआई गुरु',
+        navChange: '🔄 बैच / क्लास बदलें',
+        langBadge: '🌐 हिंदी + English',
+        hubGreet: 'नमस्ते, अंश कुमार सिन्हा!',
+        hubDesc: 'आज के टॉप फ्री लेक्चर, साप्ताहिक मॉक टेस्ट, कैचअप और तुरंत एआई संशय समाधान एक ही जगह।',
+        btnOpenLec: '▶ लेक्चर खोलें',
+        btnOpenTest: '⏱️ टेस्ट दें',
+        btnOpenAi: '🤖 एआई गुरु',
+        lblDaily: 'दैनिक स्कोर',
+        lblDone: 'कक्षाएँ पूर्ण',
+        lblStreak: 'लगातार दिन',
+        mChapters: 'अध्याय (कैचअप)',
+        mTeachers: '10 शिक्षक',
+        btnSubmitDpp: 'डीपीपी जमा करें',
+        btnSubmitExam: 'परीक्षा जमा करें',
+        voiceReady: 'माइक तैयार',
+        autoSpeak: 'स्वतः बोलें',
+        btnStop: '🔇 रोकें',
+        btnSend: 'भेजें',
+        placeholderAi: 'प्रश्न लिखें या बोलें...',
+        restartSub: 'छूटे हुए अध्यायों को दैनिक लक्ष्य में बाँटकर पूरा करें।'
+      }
+    };
+
+    const EN_CHAPTERS = {
+      "Physics": ["Units & Measurements", "Laws of Motion", "Work, Energy & Power", "Gravitation", "Current Electricity", "Ray Optics"],
+      "Chemistry": ["Mole Concept", "Atomic Structure", "Chemical Bonding", "Thermodynamics", "Organic Chemistry Basics"],
+      "Mathematics": ["Sets & Functions", "Trigonometry", "Quadratic Equations", "Calculus", "Probability"],
+      "Biology": ["Cell Structure", "Photosynthesis", "Genetics & Inheritance", "Human Reproduction"],
+      "Science": ["Chemical Reactions", "Acids, Bases & Salts", "Light Reflection", "Electricity", "Life Processes"],
+      "Social Science": ["History", "Geography", "Civics", "Economics"],
+      "English": ["Prose", "Poetry", "Grammar"],
+      "Hindi": ["Prose (Gadya)", "Poetry (Padya)", "Grammar"],
+      "General Hindi": ["Literary Intro", "Prose & Poetry", "Grammar"]
+    };
+
+    function applyLanguageUI() {
+      const t = I18N_UI[profile.lang] || I18N_UI.both;
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('navHome', t.navHome);
+      setText('navLec', t.navLec);
+      setText('navDpp', t.navDpp);
+      setText('navTests', t.navTests);
+      setText('navBooks', t.navBooks);
+      setText('navAi', t.navAi);
+      setText('langToggleTop', t.langBadge);
+      setText('hubGreet', t.hubGreet);
+      setText('mChapters', t.mChapters);
+      setText('mTeachers', t.mTeachers);
+      setText('voiceStatus', t.voiceReady);
+      const inp = document.getElementById('tAiInput');
+      if (inp) inp.placeholder = t.placeholderAi;
+
+      const heroP = document.querySelector('#homeView .hub-hero p');
+      if (heroP) heroP.textContent = t.hubDesc;
+      const restartP = document.querySelector('#homeView .restart-banner p');
+      if (restartP) restartP.textContent = t.restartSub;
+
+      const scoreSpans = document.querySelectorAll('#homeView .score-box span');
+      if (scoreSpans.length >= 3) {
+        scoreSpans[0].textContent = t.lblDaily;
+        scoreSpans[1].textContent = t.lblDone;
+        scoreSpans[2].textContent = t.lblStreak;
+      }
+      renderSubjectPills();
+      renderChapterList();
+      renderDPP();
+      renderBooks();
+    }
+
+    // Override quickToggleLang to cycle: both -> hi -> en -> both
+    quickToggleLang = function() {
+      const order = ['both', 'hi', 'en'];
+      const idx = order.indexOf(profile.lang);
+      profile.lang = order[(idx + 1) % order.length];
+      applyLanguageUI();
+    };
+
+    updateLangBadge = function() {
+      const t = I18N_UI[profile.lang] || I18N_UI.both;
+      const el = document.getElementById('langToggleTop');
+      if (el) el.textContent = t.langBadge;
+    };
+
+    // Update subject pills & chapter list to respect Full English
+    const _origRenderSubjectPills = renderSubjectPills;
+    renderSubjectPills = function() {
+      const subs = STREAM_SUBJECTS[profile.stream] || STREAM_SUBJECTS.General;
+      const box = document.getElementById('subjPills'); box.innerHTML = '';
+      subs.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'pill' + (s.key === currentSubject ? ' active' : '');
+        b.textContent = profile.lang === 'en' ? s.key : (profile.lang === 'hi' ? s.hi : `${s.hi} (${s.key})`);
+        b.onclick = () => {
+          currentSubject = s.key;
+          const chs = profile.lang === 'en' ? (EN_CHAPTERS[s.key] || ['Chapter 1']) : (CHAPTERS[s.key] || ['अध्याय 1']);
+          currentChapter = chs[0];
+          renderSubjectPills(); renderChapterList();
+        };
+        box.appendChild(b);
+      });
+    };
+
+    const _origRenderChapterList = renderChapterList;
+    renderChapterList = function() {
+      if (profile.lang !== 'en') { _origRenderChapterList(); return; }
+      document.getElementById('mChapters').classList.add('active');
+      document.getElementById('mTeachers').classList.remove('active');
+      const box = document.getElementById('lecListBox'); box.innerHTML = '';
+      (EN_CHAPTERS[currentSubject] || ['Chapter 1']).forEach((ch, i) => {
+        const key = `${profile.cls}|${currentSubject}|${ch}`;
+        const done = catchupDone.includes(key);
+        const row = document.createElement('div'); row.className = 'item-btn';
+        row.innerHTML = `<div style="flex:1;" onclick="openChapterTeachers('${ch.replace(/'/g,"\'")}')"><strong>${i+1}. ${ch}</strong><div style="font-size:11px;color:var(--muted);">10 Teachers • Load lectures</div></div><button type="button" class="catch-tag ${done?'done':''}" onclick="toggleCatchUp('${key.replace(/'/g,"\'")}')">${done?'✓ Done':'CatchUp'}</button>`;
+        box.appendChild(row);
+      });
+    };
+
+    const _origApplyProfile = applyProfile;
+    applyProfile = function() {
+      _origApplyProfile();
+      applyLanguageUI();
+    };
+
+    // Use English voice/prompt when Full English is selected
+    const _origSpeakHindi = speakHindi;
+    speakHindi = function(text) {
+      if (!document.getElementById('autoSpeak')?.checked || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = profile.lang === 'en' ? 'en-IN' : 'hi-IN';
+      window.speechSynthesis.speak(u);
     };
 
     renderSubjectPills(); renderChapterList(); renderDPP(); renderBooks(); updateCatchChip();

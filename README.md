@@ -1,7 +1,6 @@
-# सरस्वती टीवी v21 — Smart AI Agents Edition
+# Saraswati TV v22 — Full English + Hindi + Hinglish (UP Board / CBSE / ICSE)
 
-## Naye Features (v21)
-- **Study Planner Agent:** CatchUp progress ke hisaab se turant aaj ka study plan banata hai.
-- **Navigation Agent (Voice + Text):** "test kholo", "DPP kholo", "PYQ dikhao", "lecture chalao", ya "home jao" bolte/likhte hi app khud us screen par chala jaata hai.
-- **DPP Evaluator Agent:** Written answers aur MCQs ke liye direct shortcut.
-- Baaki sabhi v20 Brand Edition features surakshit hain (Netflix-style 'S' splash, D-Pad TV remote navigation, Board/Class/Stream picker, 10 teachers/chapter, Voice AI, On-screen TV Keyboard).
+## What's New in v22
+- **Full English option** added right on the onboarding screen AND top-bar language toggle (cycles: `हिंदी + English` → `पूरा हिंदी` → `Full English`).
+- **UP Board English Medium friendly:** All menus, subject pills, chapters, CatchUp buttons, and AI Guru voice replies (`en-IN` in Full English mode) switch cleanly to English.
+- Keeps all v21 features: Smart AI Agents (Study Planner, Navigation Agent, DPP Evaluator), Netflix-style 'S' splash, D-Pad TV remote navigation, 10 teachers per chapter, DPP, Tests, and 10-Yr PYQ.
