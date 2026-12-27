@@ -1,7 +1,7 @@
-# Saraswati TV v9 — Horizontal Mobile-Style TV App
+# Saraswati TV v10 — PW-Style Smart TV Interface
 
-## What's Fixed in v9
-- **Mobile-style light dashboard** adapted horizontally for TV and landscape phones.
-- **Horizontal Chapters & Lectures screen:** Video player on the left, Subjects + Chapters + 10 Teachers on the right (no scrolling down needed).
-- **Fixed "Video unavailable" issue:** Removed the broken default video ID, added `videoEmbeddable=true` to the Worker query, and included a direct **Open in YouTube** fallback button if a specific educator disables embedding.
-- **One-Tap Class Picker:** Select Class 6–12 once; tap the top-right badge anytime to change.
+## What's New
+- **PW TV-style dark layout** with a fixed left navigation rail (`Home`, `My Batches`, `AI Guru`, `Assistant`, `Change Class`).
+- **D-Pad remote-friendly focus borders** (yellow highlight).
+- **Horizontal card rows** on Home + **Side-by-Side Lectures & Chapters** view with 10 teachers per chapter.
+- Includes **`saraswati_founder_hero.png`** (Royal Blue Saraswati TV t-shirt photo).
