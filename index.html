@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>सरस्वती टीवी v19 — Free Hub Smart TV App</title>
+  <title>सरस्वती टीवी v20 — Brand Edition — Free Hub Smart TV App</title>
   <link rel="icon" type="image/png" href="saraswati_founder_hero.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0f19" />
@@ -167,6 +167,65 @@
     .tv-key:hover, .tv-key:focus { background: var(--blue); border-color: var(--accent); outline: none; }
 
     button:focus, a:focus, textarea:focus, input:focus { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
+
+    /* Official Saraswati TV Brand Styling */
+    .brand-ribbon {
+      background: linear-gradient(90deg, #1e3a8a, #2563eb, #0f172a);
+      border: 1.5px solid rgba(250,204,21,0.55);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-crest-sm {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #facc15, #b45309);
+      color: #070a12; font-weight: 950; font-size: 16px;
+      display: grid; place-items: center;
+      box-shadow: 0 0 14px rgba(250,204,21,0.45);
+      flex-shrink: 0;
+    }
+    .brand-trust-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .trust-pill {
+      background: rgba(19, 27, 46, 0.9);
+      border: 1px solid rgba(250,204,21,0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .trust-pill strong { color: var(--accent); display: block; font-size: 12.5px; }
+    .royal-kit-card {
+      background: linear-gradient(125deg, #0f172a, #1e3a8a 65%, #172554);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .royal-kit-photo {
+      width: 68px; height: 68px; border-radius: 12px;
+      border: 2px solid var(--accent);
+      object-fit: cover; object-position: center top;
+      flex-shrink: 0;
+    }
+    .brand-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 0 2px;
+      border-top: 1px solid var(--border);
+    }
+
   </style>
 </head>
 <body>
@@ -294,6 +353,13 @@
           <button class="q-tile" onclick="showTab('dpp')"><span>📈</span>डीपीपी व मीटर</button>
         </div>
 
+        <div class="brand-trust-row">
+          <div class="trust-pill"><strong>✦ 100% Free Hub</strong>यूपी बोर्ड • CBSE • ICSE</div>
+          <div class="trust-pill"><strong>👨‍🏫 10 Teachers / Ch.</strong>हर अध्याय के टॉप लेक्चर</div>
+          <div class="trust-pill"><strong>🤖 AI Guru Live</strong>वॉइस + लिखित सहायता</div>
+          <div class="trust-pill"><strong>🏆 Official Brand</strong>By Ansh Kumar Sinha</div>
+        </div>
+
         <div class="restart-banner">
           <div>
             <div class="restart-pill">100% FREE KIT • RESTART</div>
@@ -301,6 +367,22 @@
             <p style="font-size:12px;color:var(--muted);margin-top:3px;">छूटे हुए अध्यायों को दैनिक लक्ष्य में बाँटकर पूरा करें।</p>
           </div>
           <button class="deck-btn go" onclick="showTab('lec')">रीस्टार्ट खोलें →</button>
+        </div>
+
+        <div class="royal-kit-card">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img src="saraswati_founder_hero.png" alt="Saraswati Royal Kit" class="royal-kit-photo" />
+            <div>
+              <div class="hub-tag" style="margin-bottom:4px;">👑 OFFICIAL STUDENT KIT</div>
+              <h3 style="font-size:15.5px;color:var(--accent);">Saraswati Royal Kit (SS Monogram Edition)</h3>
+              <p style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">Royal Blue T-Shirt, Notes, Stickers & ID Card — Branded for Smart TV Students</p>
+            </div>
+          </div>
+          <button class="deck-btn go" onclick="alert('Saraswati Royal Kit: WhatsApp +91 9305977334 | UPI: Anshkumarsinha97@okhdfcbank')">ऑर्डर / जानकारी →</button>
+        </div>
+
+        <div class="brand-footer">
+          © 2026–2027 <strong>Saraswati TV</strong> • Founder: <strong>Ansh Kumar Sinha</strong> (Varanasi, UP) • Made for Smart TV & Mobile
         </div>
       </section>
 
