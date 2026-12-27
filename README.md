@@ -1,13 +1,5 @@
-# Saraswati TV — All-in-One Package (v13)
+# Saraswati TV v15 — Big Clear TV Founder Image
 
-Is ek ZIP mein aapke app ki saari zaroori files ek saath hain:
-- index.html (PW-style TV layout, Class 6-12 one-tap selector, chapters & 10 teachers, D-pad remote navigation, Voice AI mic + TTS, On-screen TV Keyboard)
-- api-config.js (Cloudflare Worker endpoint connected, no API key prompt for users)
-- manifest.json (PWA manifest)
-- saraswati_founder_hero.png (Ansh Kumar Sinha royal blue Saraswati TV t-shirt branding)
-
-GitHub Upload:
-1. Is ZIP ko extract karein.
-2. Saraswati-for-tv repo -> Add file -> Upload files.
-3. Pehle index.html, api-config.js, manifest.json, README.md upload karke Commit changes karein.
-4. Zaroorat ho to saraswati_founder_hero.png alag se upload karke Commit changes karein.
+- Added a prominent, clear founder photo card (.rail-hero-card) directly below the Saraswati TV app icon/brand in the left rail so it is clearly visible on TV.
+- Enlarged the onboarding photo (150x150) and Home hero photo (145x145) with object-position: center top.
+- Keeps PW-style TV layout, Class 6-12 one-tap selector, 10 teachers per chapter, D-pad navigation, Voice AI, On-Screen TV Keyboard, and Fullscreen + AI drawer.

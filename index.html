@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saraswati TV v10 — Smart TV Learning Interface</title>
+  <title>Saraswati TV v15 — Smart TV Learning Interface</title>
   <link rel="icon" type="image/png" href="saraswati_founder_hero.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0f19" />
@@ -298,6 +298,88 @@
     .tv-key.accent { background: #10b981; color: #052e16; }
     .tv-key.warn { background: #dc2626; color: #fff; }
 
+
+    .theater-btn {
+      background: #6366f1; color: #fff; border: 2px solid transparent; border-radius: 8px;
+      padding: 7px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .theater-btn:hover, .theater-btn:focus { border-color: #facc15; outline: none; }
+
+    .video-frame.theater-mode {
+      position: fixed; inset: 0; z-index: 420;
+      width: 100vw; height: 100vh; border-radius: 0; border: none;
+    }
+    .theater-hud {
+      display: none; position: fixed; top: 14px; right: 14px; z-index: 460;
+      gap: 8px; align-items: center;
+    }
+    .theater-hud.active { display: flex; }
+    .hud-btn {
+      background: rgba(15, 23, 42, 0.92); color: #facc15; border: 2px solid #facc15;
+      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .hud-btn.exit { background: rgba(220, 38, 38, 0.92); color: #fff; border-color: #fca5a5; }
+
+    .theater-ai-drawer {
+      display: none; position: fixed; top: 64px; right: 14px; bottom: 14px;
+      width: min(410px, 38vw); z-index: 455;
+      background: rgba(15, 23, 42, 0.96); border: 2px solid #facc15;
+      border-radius: 16px; padding: 12px; flex-direction: column; gap: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    .theater-ai-drawer.open { display: flex; }
+    .theater-ai-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .theater-ai-head strong { color: #facc15; font-size: 13.5px; }
+    .theater-ai-tabs { display: flex; gap: 6px; }
+    .theater-ai-tabs button {
+      flex: 1; padding: 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
+      background: #1a243d; color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .theater-ai-tabs button.active { background: #2563eb; border-color: #facc15; }
+    .theater-ai-log {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 4px;
+    }
+    .theater-ai-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .theater-ai-controls input {
+      flex: 1; min-width: 140px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2); background: #070a12; color: #fff; font-size: 12px;
+    }
+    .hud-btn:focus, .theater-ai-tabs button:focus {
+      outline: 3px solid #facc15 !important; outline-offset: 2px;
+    }
+
+
+    .onboard-brand-row {
+      display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .onboard-box img {
+      width: 150px; height: 150px; border-radius: 18px; border: 3px solid #facc15;
+      object-fit: cover; object-position: center top; margin: 0 auto; display: block;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    }
+    .rail-hero-card {
+      background: linear-gradient(160deg, #1e3a8a, #0f172a);
+      border: 2px solid #facc15; border-radius: 14px;
+      padding: 8px; margin-bottom: 8px; text-align: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+    }
+    .rail-hero-img {
+      width: 100%; max-height: 175px; height: 165px; border-radius: 10px;
+      border: 2px solid rgba(250,204,21,0.75); object-fit: cover; object-position: center top;
+      display: block;
+    }
+    .rail-hero-caption {
+      margin-top: 6px; font-size: 11px; font-weight: 800; color: #facc15; letter-spacing: 0.2px;
+    }
+    .hero-tv img {
+      width: 145px; height: 145px; border-radius: 16px; border: 3px solid #facc15;
+      object-fit: cover; object-position: center top; flex-shrink: 0;
+    }
+    @media (max-width: 820px) and (orientation: portrait) {
+      .rail-hero-card { display: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -323,11 +405,15 @@
     <!-- Left PW-Style Smart TV Rail -->
     <aside class="left-rail">
       <div class="brand">
-        <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha" />
+        <img src="saraswati_founder_hero.png" alt="Saraswati TV Icon" />
         <div>
           <strong>Saraswati TV</strong>
           <span>By Ansh Kumar Sinha</span>
         </div>
+      </div>
+      <div class="rail-hero-card">
+        <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha — Saraswati TV" class="rail-hero-img" />
+        <div class="rail-hero-caption">Ansh Kumar Sinha</div>
       </div>
       <button class="rail-btn active" id="navHome" onclick="showView('home')"><span class="ico">🏠</span>Home</button>
       <button class="rail-btn" id="navLec" onclick="showView('lec')"><span class="ico">📺</span>My Batches</button>
@@ -395,7 +481,7 @@
               <h4 id="nowTitle">Saraswati TV Player</h4>
               <p id="nowSub">Embeddable YouTube lectures • Zero API key needed</p>
             </div>
-            <a id="ytOpenBtn" class="yt-open" href="#" target="_blank" style="display:none;">▶ Open in YouTube</a>
+            <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="theater-btn" id="theaterBtn" onclick="enterTheaterMode()">⛶ Fullscreen + AI</button><a id="ytOpenBtn" class="yt-open" href="#" target="_blank" style="display:none;">▶ Open in YouTube</a></div>
           </div>
         </div>
 
@@ -776,10 +862,18 @@
     }
 
     function tvKbdSend() {
+      const preview = document.getElementById('tvKbdPreview');
+      const tInp = document.getElementById('theaterAiInput');
+      const drawerOpen = document.getElementById('theaterAiDrawer')?.classList.contains('open');
       syncTvKbdInput();
       const mode = tvKbdTarget;
       closeTvKeyboard();
-      sendAI(mode);
+      if (drawerOpen && tInp) {
+        tInp.value = preview.value;
+        sendTheaterAI();
+      } else {
+        sendAI(mode);
+      }
     }
 
     // Open TV keyboard on input click/OK on TV if desired (keep manual button + focus support)
@@ -793,6 +887,138 @@
         }
       });
     });
+
+
+    // ====== FULLSCREEN / THEATER + FLOATING AI DRAWER ======
+    let theaterAiMode = 'guru';
+
+    function enterTheaterMode() {
+      const frame = document.querySelector('.video-frame');
+      const hud = document.getElementById('theaterHud');
+      if (!frame) return;
+      frame.classList.add('theater-mode');
+      hud.classList.add('active');
+
+      // Request browser fullscreen on the shell/frame if supported (keeps overlay visible)
+      const target = document.documentElement;
+      if (target.requestFullscreen && !document.fullscreenElement) {
+        target.requestFullscreen().catch(() => {});
+      }
+      setTimeout(() => {
+        const btn = document.getElementById('hudAiToggle');
+        if (btn) btn.focus();
+      }, 80);
+    }
+
+    function exitTheaterMode() {
+      closeTheaterAI();
+      const frame = document.querySelector('.video-frame');
+      const hud = document.getElementById('theaterHud');
+      if (frame) frame.classList.remove('theater-mode');
+      if (hud) hud.classList.remove('active');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleTheaterAI(mode) {
+      const drawer = document.getElementById('theaterAiDrawer');
+      const isSameOpen = drawer.classList.contains('open') && theaterAiMode === mode;
+      if (isSameOpen) {
+        closeTheaterAI();
+        return;
+      }
+      switchTheaterAIMode(mode);
+      drawer.classList.add('open');
+      setTimeout(() => {
+        const inp = document.getElementById('theaterAiInput');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function closeTheaterAI() {
+      const drawer = document.getElementById('theaterAiDrawer');
+      if (drawer) drawer.classList.remove('open');
+    }
+
+    function switchTheaterAIMode(mode) {
+      theaterAiMode = mode;
+      document.getElementById('theaterAiTitle').textContent =
+        mode === 'guru' ? 'AI Guru — Live Class Help' : 'Personal AI Assistant';
+      document.getElementById('tTabGuru').classList.toggle('active', mode === 'guru');
+      document.getElementById('tTabAst').classList.toggle('active', mode === 'assistant');
+    }
+
+    async function sendTheaterAI() {
+      const inp = document.getElementById('theaterAiInput');
+      const tLog = document.getElementById('theaterAiLog');
+      const mainLog = document.getElementById(theaterAiMode === 'guru' ? 'guruLog' : 'astLog');
+      const q = (inp.value || '').trim();
+      if (!q) return;
+      inp.value = '';
+
+      const u1 = document.createElement('div');
+      u1.className = 'msg user';
+      u1.textContent = q;
+      tLog.appendChild(u1);
+      tLog.scrollTop = tLog.scrollHeight;
+
+      if (mainLog) {
+        const u2 = document.createElement('div');
+        u2.className = 'msg user';
+        u2.textContent = q;
+        mainLog.appendChild(u2);
+      }
+
+      const prompt = theaterAiMode === 'guru'
+        ? `Student (${currentClass}, ${currentSubject}, ${currentChapter}) doubt: ${q}. Reply simply in Hinglish.`
+        : `Personal AI Assistant for ${currentClass} student: ${q}`;
+
+      try {
+        const res = await fetch(`${WORKER_URL}${AI_EP}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.text || JSON.stringify(data);
+        appendAIMessage(tLog, reply);
+        if (mainLog) appendAIMessage(mainLog, reply);
+      } catch (e) {
+        const err = document.createElement('div');
+        err.className = 'msg ai';
+        err.textContent = 'Network error. Worker check karein.';
+        tLog.appendChild(err);
+      }
+      tLog.scrollTop = tLog.scrollHeight;
+    }
+
+    document.getElementById('theaterAiInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendTheaterAI();
+    });
+
+    // Keep D-pad focus inside theater HUD/drawer when active
+    const prevGetFocusable = getVisibleFocusable;
+    getVisibleFocusable = function() {
+      const drawer = document.getElementById('theaterAiDrawer');
+      const hud = document.getElementById('theaterHud');
+      const kbdModal = document.getElementById('tvKbdModal');
+      if (kbdModal && getComputedStyle(kbdModal).display !== 'none') {
+        return prevGetFocusable();
+      }
+      if (drawer && drawer.classList.contains('open')) {
+        return Array.from(drawer.querySelectorAll('button, input')).filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+      }
+      if (hud && hud.classList.contains('active')) {
+        return Array.from(hud.querySelectorAll('button')).filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+      }
+      return prevGetFocusable();
+    };
 
     // ====== SMART TV REMOTE (D-PAD) NAVIGATION ======
     function getVisibleFocusable() {
@@ -949,6 +1175,34 @@
       </div>
     </div>
   </div>
+
+
+  <!-- Floating Controls & AI Assistant inside Theater / Fullscreen Video -->
+  <div class="theater-hud" id="theaterHud">
+    <button type="button" class="hud-btn" id="hudAiToggle" onclick="toggleTheaterAI('guru')">🤖 AI Guru</button>
+    <button type="button" class="hud-btn" onclick="toggleTheaterAI('assistant')">✨ Assistant</button>
+    <button type="button" class="hud-btn exit" onclick="exitTheaterMode()">✕ Exit</button>
+  </div>
+
+  <aside class="theater-ai-drawer" id="theaterAiDrawer" aria-label="Fullscreen AI Assistant">
+    <div class="theater-ai-head">
+      <strong id="theaterAiTitle">AI Guru — Live Class Help</strong>
+      <button type="button" class="tv-key warn" style="padding:4px 9px;font-size:11px;" onclick="closeTheaterAI()">✕</button>
+    </div>
+    <div class="theater-ai-tabs">
+      <button type="button" class="active" id="tTabGuru" onclick="switchTheaterAIMode('guru')">🤖 AI Guru</button>
+      <button type="button" id="tTabAst" onclick="switchTheaterAIMode('assistant')">✨ Assistant</button>
+    </div>
+    <div class="theater-ai-log" id="theaterAiLog">
+      <div class="msg ai">Full-screen video ke saath live AI ready hai. Bol kar ya TV Key se doubt poochhein!</div>
+    </div>
+    <div class="theater-ai-controls">
+      <button type="button" class="mic-btn" onclick="startVoice(theaterAiMode)">🎤</button>
+      <button type="button" class="kbd-open-btn" onclick="openTvKeyboard(theaterAiMode)">⌨️</button>
+      <input type="text" id="theaterAiInput" placeholder="Doubt poochhein..." />
+      <button type="button" class="tv-key accent" style="padding:8px 12px;" onclick="sendTheaterAI()">Send</button>
+    </div>
+  </aside>
 
 </body>
 </html>
