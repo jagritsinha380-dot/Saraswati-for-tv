@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>सरस्वती टीवी v20 — Brand Edition — Free Hub Smart TV App</title>
+  <title>सरस्वती टीवी v21 — Smart AI Agents Edition — Free Hub Smart TV App</title>
   <link rel="icon" type="image/png" href="saraswati_founder_hero.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0f19" />
@@ -226,6 +226,26 @@
       border-top: 1px solid var(--border);
     }
 
+
+    /* Smart AI Agents Bar & Action Badges */
+    .agent-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .agent-chip {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1.5px solid rgba(250,204,21,0.45);
+      border-radius: 12px; padding: 10px 12px; color: #fff;
+      text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    }
+    .agent-chip:hover, .agent-chip:focus { border-color: var(--accent); background: #1e3a8a; outline: none; }
+    .agent-chip strong { color: var(--accent); font-size: 12.5px; }
+    .agent-chip span { color: #cbd5e1; font-size: 10.5px; }
+    .agent-action-pill {
+      display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px;
+      background: rgba(16,185,129,0.2); border: 1px solid #10b981; color: #6ee7b7;
+      font-size: 10.5px; font-weight: 800;
+    }
+
   </style>
 </head>
 <body>
@@ -351,6 +371,21 @@
           <button class="q-tile" onclick="showTab('lec')"><span class="q-badge green">FREE</span><span>⚡</span>कैचअप (CatchUp)</button>
           <button class="q-tile" onclick="openAI('guru')"><span>🕉️</span>एआई गुरु</button>
           <button class="q-tile" onclick="showTab('dpp')"><span>📈</span>डीपीपी व मीटर</button>
+        </div>
+
+                <div class="agent-strip">
+          <button class="agent-chip" onclick="runAgentCommand('planner')">
+            <strong>📅 Study Planner Agent</strong>
+            <span>CatchUp backlog ke hisaab se aaj ka plan</span>
+          </button>
+          <button class="agent-chip" onclick="runAgentCommand('nav_test')">
+            <strong>🧭 Navigation Agent</strong>
+            <span>Bolkar ya click se test / chapter kholein</span>
+          </button>
+          <button class="agent-chip" onclick="runAgentCommand('eval_dpp')">
+            <strong>✅ DPP Evaluator Agent</strong>
+            <span>Written answers check karke feedback de</span>
+          </button>
         </div>
 
         <div class="brand-trust-row">
@@ -567,7 +602,84 @@
       const subs = STREAM_SUBJECTS[profile.stream] || STREAM_SUBJECTS.General;
       currentSubject = subs[0].key;
       currentChapter = (CHAPTERS[currentSubject]||["अध्याय 1"])[0];
-      renderSubjectPills(); renderChapterList(); renderDPP(); renderBooks(); updateCatchChip();
+      
+    // ====== SMART AI AGENTS ENGINE (v21) ======
+    function runAgentCommand(type) {
+      if (type === 'planner') {
+        openAI('assistant');
+        const log = document.getElementById('tAiLog');
+        const doneCount = catchupDone.length;
+        const subs = (STREAM_SUBJECTS[profile.stream] || STREAM_SUBJECTS.General).map(s => s.hi).join(', ');
+        const msg = `📅 Study Planner Agent: Aapka ${profile.board} ${profile.cls} (${profile.stream}) ke ${doneCount} chapters CatchUp ho chuke hain. Aaj ka best plan: 1) ${currentSubject} ka next chapter lecture dekhein, 2) DPP ke 2 written answers likhein, 3) 10-min Unit Test dein. Subjects: ${subs}.`;
+        log.innerHTML += `<div class="msg ai">${msg}<div class="agent-action-pill">✓ Plan Ready</div></div>`;
+        log.scrollTop = log.scrollHeight;
+        speakHindi(msg);
+      } else if (type === 'nav_test') {
+        showTab('tests');
+        loadTest('unit10');
+        speakHindi("10 minute ka unit test khol diya gaya hai.");
+      } else if (type === 'eval_dpp') {
+        showTab('dpp');
+        speakHindi("Chapter DPP khol di gayi hai. Written answers likhkar submit karein.");
+      }
+    }
+
+    function executeAgentIntent(rawText) {
+      const t = rawText.toLowerCase();
+      // Navigation intents (Hindi + Hinglish + English)
+      if (t.includes('test') || t.includes('टेस्ट') || t.includes('exam') || t.includes('परीक्षा')) {
+        showTab('tests');
+        if (t.includes('20')) loadTest('unit20');
+        else if (t.includes('half') || t.includes('अर्धवार्षिक')) loadTest('half');
+        else if (t.includes('pre')) loadTest('preboard');
+        else if (t.includes('board') || t.includes('बोर्ड')) loadTest('board');
+        else loadTest('unit10');
+        return "🧭 Navigation Agent: Aapke liye test khol diya gaya hai.";
+      }
+      if (t.includes('dpp') || t.includes('डीपीपी')) {
+        showTab('dpp');
+        return "🧭 Navigation Agent: Chapter DPP screen khol di gayi hai.";
+      }
+      if (t.includes('book') || t.includes('pyq') || t.includes('किताब') || t.includes('मॉडल')) {
+        showTab('books');
+        return "🧭 Navigation Agent: Digital Books aur 10-Year PYQ section khol diya gaya hai.";
+      }
+      if (t.includes('home') || t.includes('होम') || t.includes('मुख्य')) {
+        showTab('home');
+        return "🧭 Navigation Agent: Home screen par wapas aa gaye hain.";
+      }
+      if (t.includes('lecture') || t.includes('लेक्चर') || t.includes('chapter') || t.includes('चैप्टर') || t.includes('video')) {
+        showTab('lec');
+        return "🧭 Navigation Agent: Lectures aur CatchUp panel khol diya gaya hai.";
+      }
+      if (t.includes('plan') || t.includes('टाइमटेबल') || t.includes('timetable') || t.includes('backlog')) {
+        const doneCount = catchupDone.length;
+        return `📅 Study Planner Agent: Aapke ${doneCount} chapters CatchUp complete hain. Aaj 1 lecture (${currentSubject} — ${currentChapter}) dekhein, fir DPP aur 10-min Unit Test solve karein.`;
+      }
+      return null;
+    }
+
+    // Wrap sendTheaterAI so it runs local Agent actions BEFORE calling Cloudflare Worker AI
+    const _origSendTheaterAI = sendTheaterAI;
+    sendTheaterAI = async function() {
+      const inp = document.getElementById('tAiInput');
+      const log = document.getElementById('tAiLog');
+      const q = (inp.value || '').trim();
+      if (!q) return;
+
+      const agentReply = executeAgentIntent(q);
+      if (agentReply) {
+        inp.value = '';
+        log.innerHTML += `<div class="msg user">${q}</div>`;
+        log.innerHTML += `<div class="msg ai">${agentReply}<div class="agent-action-pill">⚡ Agent Action Executed</div></div>`;
+        log.scrollTop = log.scrollHeight;
+        speakHindi(agentReply);
+        return;
+      }
+      await _origSendTheaterAI();
+    };
+
+    renderSubjectPills(); renderChapterList(); renderDPP(); renderBooks(); updateCatchChip();
     }
 
     function showTab(tab){

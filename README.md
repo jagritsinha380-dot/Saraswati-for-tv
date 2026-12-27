@@ -1,6 +1,7 @@
-# सरस्वती टीवी v20 — Brand Edition (Smart TV App)
+# सरस्वती टीवी v21 — Smart AI Agents Edition
 
-- Official Saraswati TV Brand Trust Strip (Free Hub, 10 Teachers/Ch, AI Guru Live, By Ansh Kumar Sinha).
-- Official **Saraswati Royal Kit (SS Monogram Edition)** showcase card right on the Home screen.
-- Clean brand footer with copyright & founder identity.
-- Keeps Netflix-style 'S' splash, D-Pad TV remote navigation, Board/Class/Stream picker (UPMSP/CBSE/ICSE, Class 6–12, PCM/PCB separate), CatchUp, DPP, Tests, 10-Yr PYQ, Voice AI & On-screen TV Keyboard.
+## Naye Features (v21)
+- **Study Planner Agent:** CatchUp progress ke hisaab se turant aaj ka study plan banata hai.
+- **Navigation Agent (Voice + Text):** "test kholo", "DPP kholo", "PYQ dikhao", "lecture chalao", ya "home jao" bolte/likhte hi app khud us screen par chala jaata hai.
+- **DPP Evaluator Agent:** Written answers aur MCQs ke liye direct shortcut.
+- Baaki sabhi v20 Brand Edition features surakshit hain (Netflix-style 'S' splash, D-Pad TV remote navigation, Board/Class/Stream picker, 10 teachers/chapter, Voice AI, On-screen TV Keyboard).
