@@ -1,6 +1,8 @@
-# Saraswati TV v22 — Full English + Hindi + Hinglish (UP Board / CBSE / ICSE)
+# Saraswati TV v23 — Clean EdTech Study Hub (PW-Inspired)
 
-## What's New in v22
-- **Full English option** added right on the onboarding screen AND top-bar language toggle (cycles: `हिंदी + English` → `पूरा हिंदी` → `Full English`).
-- **UP Board English Medium friendly:** All menus, subject pills, chapters, CatchUp buttons, and AI Guru voice replies (`en-IN` in Full English mode) switch cleanly to English.
-- Keeps all v21 features: Smart AI Agents (Study Planner, Navigation Agent, DPP Evaluator), Netflix-style 'S' splash, D-Pad TV remote navigation, 10 teachers per chapter, DPP, Tests, and 10-Yr PYQ.
+- **Clean EdTech Design:** Crisp light `#F4F5F9` canvas, white left sidebar, `#5A4BDA` indigo accent, rounded white cards, subtle shadows — zero generic "AI dark neon" look.
+- **Original & Copyright-Safe:** Branded as Saraswati TV with your circular founder avatar and custom batch header.
+- **All Features Working on TV Remote (D-Pad):**
+  - Board/Class/Stream/Language picker (UPMSP, CBSE, ICSE; Class 6–12; PCM & PCB separate; Hindi + English, Full Hindi, Full English).
+  - Classroom view with Play/Pause, -10s/+10s seek, playback speed (1x–2x), Fullscreen + Live Doubt Desk drawer.
+  - Chapter CatchUp ticks, 10 teachers per chapter, DPP (MCQ + written), Test Series (10m, 20m, 3h, Pre-Board, Board), and 10-Yr PYQ Library.
