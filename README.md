@@ -1,10 +1,5 @@
-# Saraswati TV v16 — Complete UPMSP/CBSE/ICSE Smart TV & Exam Suite
+# सरस्वती टीवी v18 (हिंदी + अंग्रेज़ी)
 
-- Netflix-style 'S' splash intro animation.
-- Board selector: UP Board (UPMSP), CBSE, ICSE.
-- Class 6 to 12 selector with separate PCM and PCB streams for Class 11 & 12.
-- Remote video deck: Play/Pause, -10s/+10s seek, playback speed (1x/1.25x/1.5x/2x), Fullscreen + AI drawer, and D-Pad navigation without needing a mouse pointer.
-- CatchUp tick tracking per chapter + 10 teachers per chapter.
-- Chapter DPP with MCQs and written subjective answers (anti-guessing).
-- Test Engine: Unit Test (10m, 20m), Half-Yearly (3h), Pre-Board (3h 15m), and Board Exam (3h 15m).
-- 10-Year PYQ & repeated model paper analysis (focused on Class 10th & 12th).
+- बड़ा फ़ोटो कार्ड हटाकर साइडबार में छोटा गोल (circular) फ़ोटो आइकन लगाया गया है।
+- Netflix-स्टाइल 'S' ड्रॉ-एनिमेशन + नीचे छोटा फ़ोटो (जो खुलते ही गायब हो जाता है) + पूरे ऐप का ज़ूम-आउट ट्रांज़िशन।
+- हिंदी + अंग्रेज़ी टॉगल, Alexa-मुक्त इन-बिल्ट स्पीकिंग, माइक, टीवी कीबोर्ड, डीपीपी, टेस्ट और 10-वर्ष PYQ।
