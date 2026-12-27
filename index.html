@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saraswati TV v24 — Smart TV Study Hub</title>
+  <title>Saraswati TV v25 — Complete Study Hub + Mic Fix & Unique Lab</title>
   <link rel="icon" type="image/png" href="saraswati_founder_hero.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#5A4BDA" />
@@ -13,6 +13,7 @@
     :root {
       --bg: #F4F5F9;
       --surface: #FFFFFF;
+      --sidebar: #FFFFFF;
       --text: #1B2124;
       --muted: #64748B;
       --border: #E5E7EB;
@@ -21,248 +22,479 @@
       --accent: #F59E0B;
       --success: #16A34A;
       --danger: #DC2626;
+      --focus-ring: #5A4BDA;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif; }
     html, body { background: var(--bg); color: var(--text); height: 100%; width: 100%; overflow: hidden; }
 
-    /* Splash */
-    .splash { position: fixed; inset: 0; z-index: 900; background: #1B1B2F; display: flex; align-items: center; justify-content: center; animation: splashFade 1.9s ease forwards; }
-    .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .splash-logo { width: 78px; height: 78px; border-radius: 50%; background: #5A4BDA; color: #fff; font-size: 38px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 12px 30px rgba(90,75,218,0.5); }
-    .splash-title { color: #fff; font-size: 20px; font-weight: 800; }
+    /* Clean EdTech Splash Screen (S Monogram + small avatar) */
+    .splash {
+      position: fixed; inset: 0; z-index: 900;
+      background: #1B1B2F;
+      display: flex; align-items: center; justify-content: center;
+      animation: splashFade 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: splashZoom 1.9s ease forwards; }
+    .splash-logo {
+      width: 84px; height: 84px; border-radius: 50%; background: #5A4BDA; color: #fff;
+      font-size: 40px; font-weight: 900; display: grid; place-items: center;
+      box-shadow: 0 12px 32px rgba(90,75,218,0.5);
+    }
+    .splash-title { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: 0.3px; }
+    .splash-sub-avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #F59E0B; object-fit: cover; object-position: center top; }
+    @keyframes splashZoom { 0% { transform: scale(0.85); opacity: 0; } 35% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
     @keyframes splashFade { 0%,78% { opacity: 1; } 100% { opacity: 0; visibility: hidden; pointer-events: none; } }
 
-    /* App Shell */
-    .app-shell { display: grid; grid-template-columns: 235px 1fr; height: 100vh; width: 100vw; overflow: hidden; }
-    .sidebar { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px 10px; gap: 5px; overflow-y: auto; }
-    .brand-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
-    .brand-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid var(--primary); }
-    .nav-btn { width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 10px; border: 2px solid transparent; background: transparent; color: #475569; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+    /* Onboarding Modal */
+    .onboard {
+      position: fixed; inset: 0; z-index: 700;
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .onboard.open { display: flex; }
+    .onboard-card {
+      background: var(--surface); border-radius: 20px; padding: 24px;
+      width: 100%; max-width: 720px; box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+    }
+    .onboard-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .onboard-head img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid var(--primary); }
+    .onboard-head h2 { font-size: 19px; color: var(--text); }
+    .onboard-head p { font-size: 12.5px; color: var(--muted); }
+    .step-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 12px 0 6px; letter-spacing: 0.4px; }
+    .pick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; }
+    .pick-btn {
+      background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 10px 8px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .pick-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 700; }
+    .cta-primary {
+      margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Main App Shell: Clean White EdTech Left Sidebar + Light Canvas */
+    .app-shell { display: grid; grid-template-columns: 230px 1fr; height: 100vh; width: 100vw; overflow: hidden; }
+
+    .sidebar {
+      background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 16px 12px; gap: 6px; overflow-y: auto;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .brand-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid var(--primary); flex-shrink: 0; }
+    .brand-row strong { font-size: 15px; color: var(--text); display: block; line-height: 1.1; }
+    .brand-row span { font-size: 11px; color: var(--muted); }
+
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; border: 2px solid transparent;
+      background: transparent; color: #475569; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; text-align: left; transition: 0.15s;
+    }
+    .nav-btn:hover { background: #F8FAFC; color: var(--text); }
     .nav-btn.active { background: var(--primary-light); color: var(--primary); font-weight: 700; }
 
-    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    .topbar { height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; gap: 10px; }
-    .pill-btn { background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; }
-    .pill-btn.primary { background: var(--primary-light); color: var(--primary); border-color: #C7D2FE; }
+    .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); line-height: 1.4; }
 
-    .view { flex: 1; overflow-y: auto; padding: 18px 22px; display: none; flex-direction: column; gap: 16px; }
+    /* Main Content Area */
+    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    .topbar {
+      height: 60px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 22px; flex-shrink: 0; gap: 12px;
+    }
+    .batch-switcher {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 999px;
+      padding: 6px 14px; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .lang-btn {
+      background: var(--primary-light); color: var(--primary); border: 1px solid #C7D2FE;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .stat-pill {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--text);
+    }
+
+    /* Views */
+    .view { flex: 1; overflow-y: auto; padding: 20px 24px; display: none; flex-direction: column; gap: 18px; }
     .view.active { display: flex; }
 
-    .banner { background: linear-gradient(110deg, #1E1B4B, #5A4BDA); border-radius: 16px; padding: 18px 22px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .banner h1 { font-size: 21px; margin-bottom: 4px; }
-    .banner p { font-size: 12.5px; color: #E0E7FF; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-    .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; text-align: left; }
-    .card-btn { cursor: pointer; }
-    .card-btn:hover { border-color: var(--primary); }
-    .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--primary-light); color: var(--primary); width: fit-content; }
-    .badge.new { background: #FEF3C7; color: #92400E; }
+    /* Study Hub Banner (Clean PW-inspired EdTech Card) */
+    .batch-banner {
+      background: linear-gradient(110deg, #1E1B4B 0%, #3730A3 55%, #5A4BDA 100%);
+      border-radius: 18px; padding: 20px 24px; color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      box-shadow: 0 10px 24px rgba(90, 75, 218, 0.18);
+    }
+    .banner-badge {
+      display: inline-block; background: rgba(255,255,255,0.18); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 700; margin-bottom: 8px;
+    }
+    .batch-banner h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .batch-banner p { font-size: 13px; color: #E0E7FF; max-width: 540px; margin-bottom: 14px; }
+    .banner-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-white {
+      background: #fff; color: var(--primary); border: none; border-radius: 10px;
+      padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-outline-white {
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .banner-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; min-width: 280px; }
+    .b-stat { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 12px; text-align: center; }
+    .b-stat span { font-size: 11px; color: #E0E7FF; display: block; }
+    .b-stat strong { font-size: 20px; color: #fff; font-weight: 800; }
 
-    /* Classroom */
-    .classroom { display: none; grid-template-columns: 1.45fr 1fr; gap: 14px; padding: 14px 20px; flex: 1; min-height: 0; }
-    .classroom.active { display: grid; }
-    .video-box { flex: 1; background: #0F172A; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 210px; }
+    /* Section Header */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; }
+    .sec-head h3 { font-size: 16px; font-weight: 800; color: var(--text); }
+    .sec-head span { font-size: 12px; color: var(--primary); font-weight: 600; }
+
+    /* Clean Subject Cards Grid */
+    .subj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
+    .subj-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 16px; text-align: left; cursor: pointer; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 6px; transition: 0.15s;
+    }
+    .subj-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .subj-ico {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--primary-light);
+      color: var(--primary); font-size: 18px; display: grid; place-items: center;
+    }
+    .subj-card strong { font-size: 14.5px; color: var(--text); }
+    .subj-card small { font-size: 11.5px; color: var(--muted); }
+
+    /* Today's Classes / Quick Actions Row */
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .quick-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 14px; text-align: left; cursor: pointer; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .quick-card .q-ico {
+      width: 40px; height: 40px; border-radius: 10px; background: #F1F5F9;
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+    }
+    .quick-card strong { font-size: 13.5px; color: var(--text); display: block; }
+    .quick-card small { font-size: 11px; color: var(--muted); }
+
+    /* Classroom View (Side-by-Side Clean Video Player + Playlist) */
+    .classroom-view {
+      display: none; grid-template-columns: 1.45fr 1fr; gap: 16px;
+      padding: 16px 22px; flex: 1; min-height: 0;
+    }
+    .classroom-view.active { display: grid; }
+    .player-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .video-box {
+      flex: 1; background: #0F172A; border-radius: 16px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; min-height: 220px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.12); position: relative;
+    }
     .video-box iframe { width: 100%; height: 100%; border: 0; }
-    .ctrl-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
-    .btn { background: #F8FAFC; color: var(--text); border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; }
-    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn.green { background: var(--success); color: #fff; border-color: var(--success); }
-    .btn.red { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .controls-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .ctrl-btn {
+      background: #F8FAFC; color: var(--text); border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .ctrl-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .ctrl-btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 
-    /* Doubt Desk + Smart Mic Fix */
-    .doubt-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; flex: 1; min-height: 0; }
-    .chat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 360px; }
-    .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 360px; }
-    .msg { padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; max-width: 90%; }
-    .msg.bot { background: #F1F5F9; align-self: flex-start; }
-    .msg.usr { background: var(--primary); color: #fff; align-self: flex-end; }
-    .mic-status { font-size: 12px; color: var(--muted); background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
-    .mic-btn.listening { background: var(--danger); color: #fff; border-color: var(--danger); animation: pulse 1s infinite; }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .playlist-col {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden;
+    }
+    .tab-row { display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #F8FAFC; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .list-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .lec-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #FFFFFF; color: var(--text); text-align: left; cursor: pointer; width: 100%;
+    }
+    .lec-item:hover { border-color: var(--primary); background: var(--primary-light); }
+    .lec-item strong { font-size: 13px; display: block; color: var(--text); }
+    .lec-item small { font-size: 11px; color: var(--muted); }
+    .catch-btn {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--success); background: #DCFCE7; color: #166534; cursor: pointer; white-space: nowrap;
+    }
+    .catch-btn.done { background: var(--success); color: #fff; }
 
+    /* Clean Tests / DPP / Books Cards */
+    .panel-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
+    }
+    .q-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: #fff; color: var(--text); font-size: 13px; cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 700; }
+    .ta-box {
+      width: 100%; min-height: 78px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--text); padding: 10px; font-size: 13px;
+    }
+
+    /* Fullscreen Theater + Floating Doubt Drawer */
+    .video-box.theater-mode { position: fixed; inset: 0; z-index: 600; width: 100vw; height: 100vh; border-radius: 0; }
+    .theater-hud { display: none; position: fixed; top: 14px; right: 14px; z-index: 660; gap: 8px; }
+    .theater-hud.active { display: flex; }
+    .doubt-drawer {
+      display: none; position: fixed; top: 62px; right: 14px; bottom: 14px; width: min(410px, 38vw); z-index: 650;
+      background: var(--surface); border: 2px solid var(--primary); border-radius: 16px; padding: 14px;
+      flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .doubt-drawer.open { display: flex; }
+    .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .bubble { padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; max-width: 92%; }
+    .bubble.bot { background: #F1F5F9; color: var(--text); align-self: flex-start; }
+    .bubble.usr { background: var(--primary); color: #fff; align-self: flex-end; }
+    .chat-in { display: flex; gap: 6px; }
+    .chat-in input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 12.5px; }
+
+    /* On-Screen TV Keyboard */
+    .kbd-modal { position: fixed; inset: 0; z-index: 800; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .kbd-box { width: 100%; max-width: 700px; background: var(--surface); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .kbd-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+    .k-btn { background: #F1F5F9; color: var(--text); border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 4px; font-weight: 700; cursor: pointer; }
+
+    /* Crisp TV Remote D-Pad Focus Ring */
+    button:focus, a:focus, input:focus, textarea:focus {
+      outline: 3px solid var(--focus-ring) !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px rgba(90, 75, 218, 0.22) !important;
+    }
+
+    /* v25 Added: Smart Mic Status, Quick Doubt Chips, Eye Guard Overlay */
+    .mic-status { font-size: 11.5px; color: var(--muted); background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+    .ctrl-btn.listening { background: var(--danger); color: #fff; border-color: var(--danger); animation: micPulse 1s infinite; }
+    @keyframes micPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .quick-q { background: var(--primary-light); color: var(--primary); border: 1px solid #C7D2FE; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-
-    /* Focus Mode / Eye Break Overlay */
-    .focus-overlay { display: none; position: fixed; inset: 0; z-index: 800; background: rgba(15,23,42,0.88); color: #fff; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 20px; }
+    .quick-q { background: var(--primary-light); color: var(--primary); border: 1px solid #C7D2FE; border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .focus-overlay { display: none; position: fixed; inset: 0; z-index: 950; background: rgba(15,23,42,0.9); color: #fff; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 20px; }
     .focus-overlay.show { display: flex; }
+    .badge-new { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #FEF3C7; color: #92400E; width: fit-content; }
 
-    /* Onboarding & TV Keyboard */
-    .modal { display: none; position: fixed; inset: 0; z-index: 750; background: rgba(15,23,42,0.65); align-items: center; justify-content: center; padding: 14px; }
-    .modal.open { display: flex; }
-    .modal-card { background: var(--surface); border-radius: 16px; padding: 18px; width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 10px; }
-    .kbd-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
-    .k-btn { background: #F1F5F9; border: 1px solid var(--border); border-radius: 7px; padding: 8px 4px; font-weight: 700; cursor: pointer; }
-
-    button:focus, input:focus, textarea:focus, a:focus { outline: 3px solid var(--primary) !important; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(90,75,218,0.22) !important; }
   </style>
 </head>
 <body>
+  <!-- Clean EdTech Splash -->
   <div class="splash" id="splash">
     <div class="splash-inner">
       <div class="splash-logo">S</div>
-      <div class="splash-title">Saraswati TV v24</div>
+      <div class="splash-title">Saraswati TV</div>
+      <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha" class="splash-sub-avatar" />
     </div>
   </div>
 
-  <!-- 20-20-20 Eye-Guard & Focus Break Overlay -->
+
+  <!-- 20-20-20 Eye-Guard Overlay -->
   <div class="focus-overlay" id="eyeOverlay">
     <h1 style="font-size:28px;color:#F59E0B;">👀 20-20-20 Eye Break</h1>
-    <p style="max-width:460px;color:#E2E8F0;font-size:15px;">TV screen se 20 feet door kisi cheez ko 20 second tak dekhein aur paani piyein. Aankhein fresh rahengi!</p>
-    <button class="btn green" onclick="document.getElementById('eyeOverlay').classList.remove('show')">Wapas Padhai Shuru Karein</button>
+    <p style="max-width:460px;color:#E2E8F0;font-size:15px;">TV screen se 20 feet door kisi cheez ko 20 second tak dekhein aur paani piyein.</p>
+    <button class="ctrl-btn primary" onclick="document.getElementById('eyeOverlay').classList.remove('show')">Wapas Padhai Shuru Karein</button>
   </div>
 
-  <!-- TV Keyboard Modal -->
-  <div class="modal" id="kbdModal">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>TV Remote Keyboard</strong>
-        <button class="btn red" onclick="document.getElementById('kbdModal').classList.remove('open')">Close</button>
+  <!-- Board + Class + Stream + Language Onboarding -->
+  <div class="onboard" id="onboardModal">
+    <div class="onboard-card">
+      <div class="onboard-head">
+        <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha" />
+        <div>
+          <h2>Select Your Study Batch</h2>
+          <p>UP Board (UPMSP), CBSE & ICSE • Class 6–12 • PCM & PCB Separate</p>
+        </div>
       </div>
-      <input id="kbdPreview" style="padding:10px;border:1.5px solid var(--primary);border-radius:8px;font-size:15px;" />
-      <div id="kbdRows" style="display:flex;flex-direction:column;gap:5px;"></div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-        <button class="k-btn" onclick="document.getElementById('kbdPreview').value+=' '">Space</button>
-        <button class="k-btn" onclick="const p=document.getElementById('kbdPreview');p.value=p.value.slice(0,-1);">⌫ Del</button>
-        <button class="k-btn" onclick="document.getElementById('kbdPreview').value=''">Clear</button>
-        <button class="btn primary" onclick="kbdSend()">Send</button>
+
+      <div class="step-lbl">1. Language / Medium</div>
+      <div class="pick-grid" id="langGrid">
+        <button class="pick-btn active" data-lang="both" onclick="setPick('#langGrid', this, 'lang')">हिंदी + English</button>
+        <button class="pick-btn" data-lang="hi" onclick="setPick('#langGrid', this, 'lang')">पूरा हिंदी</button>
+        <button class="pick-btn" data-lang="en" onclick="setPick('#langGrid', this, 'lang')">Full English</button>
       </div>
+
+      <div class="step-lbl">2. Board</div>
+      <div class="pick-grid" id="boardGrid">
+        <button class="pick-btn active" data-board="UPMSP" onclick="setPick('#boardGrid', this, 'board')">UP Board (UPMSP)</button>
+        <button class="pick-btn" data-board="CBSE" onclick="setPick('#boardGrid', this, 'board')">CBSE</button>
+        <button class="pick-btn" data-board="ICSE" onclick="setPick('#boardGrid', this, 'board')">ICSE</button>
+      </div>
+
+      <div class="step-lbl">3. Class</div>
+      <div class="pick-grid" id="classGrid">
+        <button class="pick-btn" data-cls="6" onclick="setPick('#classGrid', this, 'cls')">Class 6</button>
+        <button class="pick-btn" data-cls="7" onclick="setPick('#classGrid', this, 'cls')">Class 7</button>
+        <button class="pick-btn" data-cls="8" onclick="setPick('#classGrid', this, 'cls')">Class 8</button>
+        <button class="pick-btn" data-cls="9" onclick="setPick('#classGrid', this, 'cls')">Class 9</button>
+        <button class="pick-btn" data-cls="10" onclick="setPick('#classGrid', this, 'cls')">Class 10</button>
+        <button class="pick-btn active" data-cls="11" onclick="setPick('#classGrid', this, 'cls')">Class 11</button>
+        <button class="pick-btn" data-cls="12" onclick="setPick('#classGrid', this, 'cls')">Class 12</button>
+      </div>
+
+      <div class="step-lbl">4. Stream (Class 11 & 12)</div>
+      <div class="pick-grid" id="streamGrid">
+        <button class="pick-btn active" data-stream="PCM" onclick="setPick('#streamGrid', this, 'stream')">PCM (Maths)</button>
+        <button class="pick-btn" data-stream="PCB" onclick="setPick('#streamGrid', this, 'stream')">PCB (Biology)</button>
+        <button class="pick-btn" data-stream="General" onclick="setPick('#streamGrid', this, 'stream')">General</button>
+      </div>
+
+      <button class="cta-primary" onclick="saveProfile()">Continue to Study Hub →</button>
     </div>
   </div>
 
+  <!-- Main EdTech TV Shell -->
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand-row">
-        <img src="saraswati_founder_hero.png" alt="Ansh" class="brand-avatar" />
-        <div><strong>Saraswati TV</strong><span style="font-size:11px;color:var(--muted);display:block;">v24 • Unique Lab</span></div>
+        <img src="saraswati_founder_hero.png" alt="Ansh Kumar Sinha" class="brand-avatar" />
+        <div><strong>Saraswati TV</strong><span>Study Hub</span></div>
       </div>
       <button class="nav-btn active" id="navHome" onclick="openView('home')">🏠 Study Home</button>
-      <button class="nav-btn" id="navLec" onclick="openView('lec')">📺 Classroom</button>
-      <button class="nav-btn" id="navDoubt" onclick="openView('doubt')">🎤 Fixed Mic Doubt Desk</button>
-      <button class="nav-btn" id="navFeynman" onclick="openView('feynman')">🧠 Reverse Teacher Mode</button>
-      <button class="nav-btn" id="navMistake" onclick="openView('mistake')">📓 Mistake DNA Vault</button>
-      <button class="nav-btn" id="navFocus" onclick="openView('focus')">👀 Smart Focus & Sleep</button>
+      <button class="nav-btn" id="navLec" onclick="openView('lec')">📺 My Batches</button>
+      <button class="nav-btn" id="navDpp" onclick="openView('dpp')">📝 Daily Practice (DPP)</button>
+      <button class="nav-btn" id="navTests" onclick="openView('tests')">⏱️ Test Series</button>
+      <button class="nav-btn" id="navBooks" onclick="openView('books')">📚 Library & PYQs</button>
+      <button class="nav-btn" id="navDoubt" onclick="openFullscreenDoubt()">💬 Doubt Desk</button>
+      <button class="nav-btn" id="navFeynman" onclick="openView('feynman')">🧠 Reverse Teacher</button>
+      <button class="nav-btn" id="navMistake" onclick="openView('mistake')">📓 Mistake DNA</button>
+      <button class="nav-btn" id="navFocus" onclick="openView('focus')">👀 20-20 Eye Guard</button>
+      <div class="sidebar-foot">
+        <button class="nav-btn" style="padding:8px 6px;" onclick="document.getElementById('onboardModal').classList.add('open')">⚙️ Change Batch</button>
+      </div>
     </aside>
 
     <div class="main-area">
       <header class="topbar">
-        <button class="pill-btn" onclick="cycleBatch()" id="batchBtn">Class 11 • UPMSP • PCM ▾</button>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button class="pill-btn primary" onclick="cycleLang()" id="langBtn">🌐 Hinglish</button>
-          <div class="pill-btn" id="xpPill">XP: 0</div>
+        <button class="batch-switcher" id="batchLabel" onclick="document.getElementById('onboardModal').classList.add('open')">Class 11 • UPMSP • PCM ▾</button>
+        <div class="top-right">
+          <button class="lang-btn" id="langSwitch" onclick="cycleLang()">🌐 हिंदी + English</button>
+          <div class="stat-pill" id="catchStat">CatchUp: 0</div>
+          <div class="stat-pill">🔥 4 Days</div>
         </div>
       </header>
 
-      <!-- HOME -->
+      <!-- HOME VIEW -->
       <section class="view active" id="homeView">
-        <div class="banner">
+        <div class="batch-banner">
           <div>
-            <h1>Namaste! Saraswati TV v24 Ready Hai</h1>
-            <p>Is update mein Smart TV Mic bug fix ke saath 4 bilkul unique features add kiye gaye hain.</p>
+            <div class="banner-badge" id="bannerTag">UPMSP • CLASS 11 • PCM</div>
+            <h1 id="bannerTitle">Welcome back, Ansh!</h1>
+            <p id="bannerSub">Continue your chapter-wise lectures from 10 top teachers, solve daily practice problems, and attempt board-pattern mock tests.</p>
+            <div class="banner-actions">
+              <button class="btn-white" onclick="openView('lec')">▶ Go to Classroom</button>
+              <button class="btn-outline-white" onclick="openView('tests')">⏱️ Attempt Test</button>
+            </div>
           </div>
-          <button class="btn" style="background:#fff;color:var(--primary);" onclick="openView('doubt')">🎤 Mic Test Karein</button>
+          <div class="banner-stats">
+            <div class="b-stat"><span>Score</span><strong id="homeScore">0</strong></div>
+            <div class="b-stat"><span>CatchUp</span><strong id="homeDone">0</strong></div>
+            <div class="b-stat"><span>Streak</span><strong>4d</strong></div>
+          </div>
         </div>
 
-        <div class="grid-4">
-          <button class="card card-btn" onclick="openView('doubt')">
-            <span class="badge new">MIC FIXED</span>
-            <strong>🎤 Smart Mic + Fallback</strong>
-            <small style="color:var(--muted);font-size:12px;">TV browser mic support check + auto diagnostic + 1-tap voice chips.</small>
-          </button>
-          <button class="card card-btn" onclick="openView('feynman')">
-            <span class="badge new">UNIQUE #1</span>
-            <strong>🧠 Reverse Teacher Mode</strong>
-            <small style="color:var(--muted);font-size:12px;">Student khud AI ko topic samjhaye — AI weak point pakad kar score dega.</small>
-          </button>
-          <button class="card card-btn" onclick="openView('mistake')">
-            <span class="badge new">UNIQUE #2</span>
-            <strong>📓 Mistake DNA Vault</strong>
-            <small style="color:var(--muted);font-size:12px;">Har galat jawab auto-save hota hai aur revision card ban jata hai.</small>
-          </button>
-          <button class="card card-btn" onclick="openView('focus')">
-            <span class="badge new">UNIQUE #3</span>
-            <strong>👀 20-20-20 Eye Guard</strong>
-            <small style="color:var(--muted);font-size:12px;">TV se padhte waqt har 20 min mein aankhon ke liye break reminder.</small>
-          </button>
+        <div class="sec-head"><h3 id="secSubjTitle">Subjects</h3><span>Click to open chapters</span></div>
+        <div class="subj-grid" id="homeSubjects"></div>
+
+        <div class="sec-head"><h3 id="secQuickTitle">Quick Access</h3><span>Study tools</span></div>
+        <div class="quick-grid">
+          <button class="quick-card" onclick="openView('lec')"><div class="q-ico">📺</div><div><strong>All Classes</strong><small>10 Teachers / Ch.</small></div></button>
+          <button class="quick-card" onclick="openView('dpp')"><div class="q-ico">📝</div><div><strong>Chapter DPP</strong><small>MCQ + Written</small></div></button>
+          <button class="quick-card" onclick="openView('tests')"><div class="q-ico">⏱️</div><div><strong>Test Series</strong><small>Unit • Half-Yr • Board</small></div></button>
+          <button class="quick-card" onclick="openView('books')"><div class="q-ico">📚</div><div><strong>10-Yr PYQs</strong><small>Model Papers</small></div></button>
         </div>
       </section>
 
-      <!-- CLASSROOM -->
-      <section class="classroom" id="lecView">
-        <div style="display:flex;flex-direction:column;gap:8px;min-height:0;">
+      <!-- CLASSROOM VIEW -->
+      <section class="classroom-view" id="lecView">
+        <div class="player-col">
           <div class="video-box" id="videoBox">
-            <div id="vEmpty" style="color:#fff;text-align:center;padding:20px;">Right panel se lecture chunein</div>
+            <div id="playerEmpty" style="text-align:center;color:#fff;padding:24px;">
+              <h3 style="font-size:18px;margin-bottom:6px;">Select a Chapter & Teacher</h3>
+              <p style="font-size:13px;color:#CBD5E1;">Use TV remote arrows to pick any lecture from the right panel.</p>
+            </div>
             <iframe id="ytFrame" style="display:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe>
           </div>
-          <div class="ctrl-bar">
+          <div class="controls-bar">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn" onclick="ytCmd('seekTo',[-10,true])">⏪ -10s</button>
-              <button class="btn primary" onclick="toggleYT()">⏯ Play/Pause</button>
-              <button class="btn" onclick="ytCmd('seekTo',[10,true])">⏩ +10s</button>
-              <a class="btn red" id="ytExt" href="#" target="_blank" style="display:none;">YouTube ↗</a>
+              <button class="ctrl-btn" onclick="seekYT(-10)">⏪ -10s</button>
+              <button class="ctrl-btn primary" onclick="toggleYT()">⏯ Play / Pause</button>
+              <button class="ctrl-btn" onclick="seekYT(10)">⏩ +10s</button>
+              <button class="ctrl-btn" id="spdBtn" onclick="nextSpeed()">1x</button>
+              <button class="ctrl-btn primary" onclick="enterTheater()">⛶ Fullscreen + Doubt</button>
+              <a class="ctrl-btn danger" id="ytLink" href="#" target="_blank" style="display:none;">YouTube ↗</a>
             </div>
-            <span id="nowLbl" style="font-size:12px;color:var(--muted);">Ready</span>
+            <span id="nowLabel" style="font-size:12px;color:var(--muted);font-weight:600;">Ready</span>
           </div>
         </div>
-        <div class="card" style="overflow-y:auto;">
-          <strong>Quick Chapters</strong>
-          <button class="btn" onclick="loadVids('Units & Measurements')">1. Units & Measurements</button>
-          <button class="btn" onclick="loadVids('Laws of Motion')">2. Laws of Motion</button>
-          <button class="btn" onclick="loadVids('Work Energy Power')">3. Work, Energy & Power</button>
-          <button class="btn" onclick="loadVids('Gravitation')">4. Gravitation</button>
-          <div id="vidList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+
+        <div class="playlist-col">
+          <div class="tab-row" id="subjTabs"></div>
+          <div class="tab-row">
+            <button class="pill active" id="tabCh" onclick="renderChapters()">Chapters</button>
+            <button class="pill" id="tabTea" onclick="renderTeachers()">10 Teachers</button>
+          </div>
+          <div class="list-scroll" id="playlistBox"></div>
         </div>
       </section>
 
-      <!-- FIXED MIC DOUBT DESK -->
-      <section class="view" id="doubtView">
-        <div class="doubt-layout">
-          <div class="chat-box">
-            <strong>🎤 Live Doubt Desk (Upgraded Mic Engine)</strong>
-            <div class="mic-status" id="micStatus">Status: Ready — Mic button dabayein ya 1-tap question chunein.</div>
-            <div class="chat-log" id="chatLog">
-              <div class="msg bot">Namaste! Agar TV browser mein mic block ho, to ye app aapko exact reason batayega aur Phone-to-TV Voice / Quick Doubt chips se madad karega.</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn primary mic-btn" id="micBtn" onclick="startSmartMic()">🎤 Bolen (Mic)</button>
-              <button class="btn" onclick="openKbd()">⌨️ TV Key</button>
-              <input id="chatIn" placeholder="Doubt likhein..." style="flex:1;min-width:140px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;" />
-              <button class="btn green" onclick="sendDoubt()">Send</button>
-            </div>
+      <!-- DPP VIEW -->
+      <section class="view" id="dppView">
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h3 id="dppTitle">Daily Practice Problem (DPP)</h3>
+            <button class="ctrl-btn primary" onclick="submitDPP()">Submit DPP</button>
           </div>
-
-          <div class="card">
-            <span class="badge new">NO-MIC FALLBACK</span>
-            <strong>1-Tap Instant Voice Questions (TV Remote ke liye)</strong>
-            <p style="font-size:12px;color:var(--muted);">Agar Smart TV remote mein hardware mic ya browser permission na ho, to seedhe remote se OK dabayein:</p>
-            <div class="chip-row">
-              <button class="quick-q" onclick="askQuick('Ohm ka niyam kya hota hai?')">Ohm ka niyam?</button>
-              <button class="quick-q" onclick="askQuick('Newton ke 3 laws explain karo')">Newton ke 3 laws</button>
-              <button class="quick-q" onclick="askQuick('Aaj ka revision timetable bana do')">Aaj ka timetable</button>
-              <button class="quick-q" onclick="askQuick('Photosynthesis short mein samjhao')">Photosynthesis</button>
-              <button class="quick-q" onclick="askQuick('Quadratic equation ka formula kya hai?')">Quadratic formula</button>
-            </div>
-            <hr style="border:0;border-top:1px solid var(--border);margin:6px 0;" />
-            <strong>Mic Fix Diagnostic:</strong>
-            <button class="btn" onclick="runMicDiagnostic()">🔍 Check TV Mic Permission</button>
-            <div id="diagOut" style="font-size:11.5px;color:var(--muted);"></div>
-          </div>
+          <div id="dppBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="dppRes" style="font-size:14px;font-weight:700;color:var(--success);"></div>
         </div>
       </section>
+
+      <!-- TEST SERIES VIEW -->
+      <section class="view" id="testsView">
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="pill active" onclick="startTest('unit10', this)">Unit Test (10m)</button>
+              <button class="pill" onclick="startTest('unit20', this)">Unit Test (20m)</button>
+              <button class="pill" onclick="startTest('half', this)">Half-Yearly (3h)</button>
+              <button class="pill" onclick="startTest('preboard', this)">Pre-Board (3h 15m)</button>
+              <button class="pill" onclick="startTest('board', this)">Board (3h 15m)</button>
+            </div>
+            <div class="stat-pill" id="timerBox">⏱️ 10:00</div>
+          </div>
+          <div id="testBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button class="ctrl-btn primary" style="align-self:flex-start;" onclick="submitTest()">Submit Exam</button>
+          <div id="testRes" style="font-size:14px;font-weight:700;color:var(--primary);"></div>
+        </div>
+      </section>
+
 
       <!-- UNIQUE FEATURE 1: REVERSE TEACHER (FEYNMAN) MODE -->
       <section class="view" id="feynmanView">
-        <div class="card">
-          <span class="badge new">UNIQUE #1 — REVERSE TEACHER MODE</span>
-          <h3>Aaj aap Teacher bano — AI ko topic samjhao!</h3>
-          <p style="font-size:12.5px;color:var(--muted);">Jab aap kisi topic ko apne shabdon mein samjhate ho, tab concept 3x zyada yaad rehta hai. Topic likho aur apni explanation bhejo:</p>
+        <div class="panel-card">
+          <span class="badge-new">UNIQUE FEATURE</span>
+          <h3>🧠 Reverse Teacher Mode — Aaj aap Teacher bano!</h3>
+          <p style="font-size:12.5px;color:var(--muted);">Apne shabdon mein topic AI ko samjhao. AI weak point pakad kar 10 mein se score dega.</p>
           <input id="feynTopic" value="Newton's Second Law (F = ma)" style="padding:9px;border:1.5px solid var(--border);border-radius:8px;font-weight:700;" />
-          <textarea id="feynExp" placeholder="Yahan apne shabdon mein samjhao (jaise kisi dost ko samjha rahe ho)..." style="min-height:110px;padding:10px;border:1.5px solid var(--border);border-radius:8px;"></textarea>
+          <textarea class="ta-box" id="feynExp" placeholder="Yahan apne shabdon mein explain karein..."></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn primary" onclick="evaluateFeynman()">🎯 AI Se Concept Check Karwayein</button>
-            <button class="btn" onclick="startSmartMic('feynExp')">🎤 Bol Kar Samjhayein</button>
+            <button class="ctrl-btn primary" onclick="evaluateFeynman()">🎯 AI Se Check Karwayein</button>
+            <button class="ctrl-btn" onclick="startSmartMic('feynExp')">🎤 Bol Kar Samjhayein</button>
           </div>
           <div id="feynResult" style="font-size:13px;color:var(--text);background:#F8FAFC;padding:12px;border-radius:10px;border:1px solid var(--border);display:none;"></div>
         </div>
@@ -270,266 +502,456 @@
 
       <!-- UNIQUE FEATURE 2: MISTAKE DNA VAULT -->
       <section class="view" id="mistakeView">
-        <div class="card">
+        <div class="panel-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div>
-              <span class="badge new">UNIQUE #2 — MISTAKE DNA VAULT</span>
-              <h3>Aapki Galtiyon Ki Smart Diary</h3>
+              <span class="badge-new">UNIQUE FEATURE</span>
+              <h3>📓 Mistake DNA Vault — Galtiyon Ki Smart Diary</h3>
             </div>
-            <button class="btn primary" onclick="addMistake()">+ Add Mistake</button>
+            <button class="ctrl-btn primary" onclick="addMistake()">+ Add Mistake</button>
           </div>
-          <input id="mTopic" placeholder="Chapter / Topic (e.g. Kinematics)" style="padding:8px;border:1px solid var(--border);border-radius:8px;" />
-          <input id="mNote" placeholder="Kya galti hui? (e.g. Minus sign bhool gaya tha)" style="padding:8px;border:1px solid var(--border);border-radius:8px;" />
-          <div id="mistakeList" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;"></div>
+          <input id="mTopic" placeholder="Chapter / Topic (e.g. Electrostatics)" style="padding:9px;border:1.5px solid var(--border);border-radius:8px;" />
+          <input id="mNote" placeholder="Kya galti hui? (e.g. Minus sign bhool gaya)" style="padding:9px;border:1.5px solid var(--border);border-radius:8px;" />
+          <div id="mistakeList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </section>
 
-      <!-- UNIQUE FEATURE 3: SMART FOCUS & 20-20-20 EYE GUARD -->
+      <!-- UNIQUE FEATURE 3: 20-20-20 EYE GUARD -->
       <section class="view" id="focusView">
-        <div class="card">
-          <span class="badge new">UNIQUE #3 — TV EYE GUARD & AUTO-PAUSE</span>
-          <h3>20-20-20 Eye Protection & Focus Timer</h3>
-          <p style="font-size:12.5px;color:var(--muted);">TV se lambe samay tak padhte waqt aankhon ko thakan se bachane ke liye timer chalu karein.</p>
-          <div style="font-size:32px;font-weight:900;color:var(--primary);" id="eyeTimerDisp">20:00</div>
+        <div class="panel-card">
+          <span class="badge-new">UNIQUE FEATURE</span>
+          <h3>👀 20-20-20 TV Eye Guard & Focus Timer</h3>
+          <p style="font-size:12.5px;color:var(--muted);">TV se lambe samay tak padhne par har 20 min mein aankhon ko break dein.</p>
+          <div style="font-size:34px;font-weight:900;color:var(--primary);" id="eyeTimerDisp">20:00</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn green" onclick="startEyeTimer()">▶ Start 20-Min Eye Guard</button>
-            <button class="btn" onclick="document.getElementById('eyeOverlay').classList.add('show')">Test Break Screen</button>
-            <button class="btn red" onclick="stopEyeTimer()">⏹ Stop</button>
+            <button class="ctrl-btn primary" onclick="startEyeTimer()">▶ Start 20-Min Timer</button>
+            <button class="ctrl-btn" onclick="document.getElementById('eyeOverlay').classList.add('show')">Test Break Screen</button>
+            <button class="ctrl-btn danger" onclick="stopEyeTimer()">⏹ Stop</button>
           </div>
+        </div>
+      </section>
+
+      <!-- LIBRARY & PYQ VIEW -->
+      <section class="view" id="booksView">
+        <div class="panel-card">
+          <h3>Library & 10-Year PYQ Model Papers</h3>
+          <div class="subj-grid" id="pyqList"></div>
         </div>
       </section>
     </div>
   </div>
 
+  <!-- Fullscreen Theater HUD + Doubt Drawer -->
+  <div class="theater-hud" id="tHud">
+    <button class="ctrl-btn primary" onclick="toggleDrawer()">💬 Doubt Desk</button>
+    <button class="ctrl-btn danger" onclick="exitTheater()">✕ Exit</button>
+  </div>
+  <aside class="doubt-drawer" id="dDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:14px;color:var(--primary);">Live Doubt Desk</strong>
+      <button class="ctrl-btn danger" onclick="toggleDrawer()">✕</button>
+    </div>
+    <div class="chat-log" id="chatLog"><div class="bubble bot">Ask any doubt from the lecture, or say "open test" / "open DPP".</div></div>
+    <div class="mic-status" id="micStatus">Mic Ready — button dabayein ya niche se 1-tap chunein</div>
+    <div class="chip-row">
+      <button class="quick-q" onclick="askQuick('Ohm ka niyam?')">Ohm ka niyam?</button>
+      <button class="quick-q" onclick="askQuick('Newton ke 3 laws')">Newton ke 3 laws</button>
+      <button class="quick-q" onclick="runMicDiagnostic()">🔍 Mic Check</button>
+    </div>
+    <div class="chat-in">
+      <button class="ctrl-btn" id="micBtn" onclick="startSmartMic('chatInput')">🎤</button>
+      <button class="ctrl-btn" onclick="openKbd()">⌨️</button>
+      <input id="chatInput" placeholder="Ask a doubt..." />
+      <button class="ctrl-btn primary" onclick="sendChat()">Send</button>
+    </div>
+  </aside>
+
+  <!-- On-Screen TV Keyboard -->
+  <div class="kbd-modal" id="kbdModal">
+    <div class="kbd-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>TV Keyboard</strong>
+        <button class="ctrl-btn danger" onclick="document.getElementById('kbdModal').style.display='none'">Close</button>
+      </div>
+      <input id="kbdPreview" style="padding:10px;border-radius:8px;border:1.5px solid var(--primary);font-size:15px;" />
+      <div id="kbdRows" style="display:flex;flex-direction:column;gap:5px;"></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <button class="k-btn" onclick="kbdAdd(' ')">Space</button>
+        <button class="k-btn" onclick="kbdDel()">⌫ Del</button>
+        <button class="k-btn" onclick="document.getElementById('kbdPreview').value=''">Clear</button>
+        <button class="ctrl-btn primary" onclick="kbdSend()">Send</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const WORKER = (window.API_CONFIG && window.API_CONFIG.WORKER_URL) || "https://saraswati-tv-api-updatezip.jagritsinha78.workers.dev";
-    let xp = parseInt(localStorage.getItem('st_xp_v24') || '0', 10);
-    let paused = false, langs = ['Hinglish','हिंदी','English'], lIdx = 0;
-    let batches = ['Class 11 • UPMSP • PCM','Class 11 • UPMSP • PCB','Class 10 • CBSE','Class 12 • UPMSP • PCM'], bIdx = 0;
-    let mistakes = JSON.parse(localStorage.getItem('st_mistakes_v24') || '[]');
-    let eyeInt = null, eyeSec = 1200;
+    const SUBJS = {
+      PCM: [{k:"Physics",ico:"⚡",hi:"भौतिक विज्ञान"},{k:"Chemistry",ico:"🧪",hi:"रसायन विज्ञान"},{k:"Mathematics",ico:"📐",hi:"गणित"},{k:"English",ico:"📖",hi:"अंग्रेज़ी"},{k:"General Hindi",ico:"✍️",hi:"सामान्य हिंदी"}],
+      PCB: [{k:"Physics",ico:"⚡",hi:"भौतिक विज्ञान"},{k:"Chemistry",ico:"🧪",hi:"रसायन विज्ञान"},{k:"Biology",ico:"🧬",hi:"जीवविज्ञान"},{k:"English",ico:"📖",hi:"अंग्रेज़ी"},{k:"General Hindi",ico:"✍️",hi:"सामान्य हिंदी"}],
+      General: [{k:"Mathematics",ico:"📐",hi:"गणित"},{k:"Science",ico:"🔬",hi:"विज्ञान"},{k:"Social Science",ico:"🌍",hi:"सामाजिक विज्ञान"},{k:"English",ico:"📖",hi:"अंग्रेज़ी"},{k:"Hindi",ico:"✍️",hi:"हिंदी"}]
+    };
+    const CHS = {
+      Physics: ["Units & Measurements","Laws of Motion","Work, Energy & Power","Gravitation","Electrostatics","Current Electricity","Ray Optics","Semiconductors"],
+      Chemistry: ["Mole Concept","Atomic Structure","Chemical Bonding","Thermodynamics","Equilibrium","Electrochemistry","Organic Chemistry"],
+      Mathematics: ["Sets & Functions","Trigonometry","Matrices","Calculus","Vectors & 3D","Probability"],
+      Biology: ["Cell Structure","Photosynthesis","Genetics","Human Reproduction","Biotechnology"],
+      Science: ["Chemical Reactions","Acids & Bases","Light & Reflection","Electricity","Life Processes"],
+      "Social Science": ["History","Geography","Civics","Economics"],
+      English: ["Prose","Poetry","Grammar"],
+      Hindi: ["Gadya","Padya","Vyakaran"],
+      "General Hindi": ["Sahitya","Gadya-Padya","Vyakaran"]
+    };
+    const TEACHERS = ["Alakh Pandey (PW)","NV Sir","Khan Sir","Shobhit Nirwan","Ashish Singh Lectures","Sachin Sir","Pankaj Sir","Gaurav Suthar","Magnet Brains","Vedantu Master"];
 
-    function addXP(n) { xp += n; localStorage.setItem('st_xp_v24', xp); document.getElementById('xpPill').textContent = 'XP: ' + xp; }
-    document.getElementById('xpPill').textContent = 'XP: ' + xp;
+    let state = { lang:"both", board:"UPMSP", cls:"11", stream:"PCM" };
+    let curSubj = "Physics", curCh = "Units & Measurements", videos = [], paused = false, speeds = [1,1.25,1.5,2], spIdx = 0, tInt = null, remSec = 600;
+    let catchup = JSON.parse(localStorage.getItem('st_catch_v23') || '[]');
+    const dppAns = {};
 
-    function openView(v) {
-      ['homeView','lecView','doubtView','feynmanView','mistakeView','focusView'].forEach(id => document.getElementById(id).classList.remove('active'));
-      document.getElementById(v + 'View').classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const m = { home:'navHome', lec:'navLec', doubt:'navDoubt', feynman:'navFeynman', mistake:'navMistake', focus:'navFocus' };
-      if (m[v]) document.getElementById(m[v]).classList.add('active');
+    function setPick(sel, btn, key) {
+      document.querySelectorAll(sel + ' .pick-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state[key] = btn.dataset[key];
     }
-    function cycleLang() { lIdx=(lIdx+1)%langs.length; document.getElementById('langBtn').textContent='🌐 '+langs[lIdx]; }
-    function cycleBatch() { bIdx=(bIdx+1)%batches.length; document.getElementById('batchBtn').textContent=batches[bIdx]+' ▾'; }
 
-    // ====== FIXED SMART MIC ENGINE ======
+    function saveProfile() {
+      if (state.cls !== '11' && state.cls !== '12') state.stream = 'General';
+      document.getElementById('onboardModal').classList.remove('open');
+      curSubj = SUBJS[state.stream][0].k;
+      curCh = CHS[curSubj][0];
+  
+    // ====== v25: SMART MIC FIX + UNIQUE LAB FEATURES ======
     async function runMicDiagnostic() {
-      const out = document.getElementById('diagOut');
+      const st = document.getElementById('micStatus');
       const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-      const isSecure = window.isSecureContext;
-      let msg = `HTTPS Secure: ${isSecure ? '✅' : '❌'} | Web Speech API: ${hasSR ? '✅' : '❌'}`;
+      let msg = `HTTPS: ${window.isSecureContext?'✅':'❌'} | SpeechAPI: ${hasSR?'✅':'❌'}`;
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach(t => t.stop());
-          msg += ' | Mic Permission: ✅ Granted';
-        } catch (err) {
-          msg += ` | Mic Permission: ❌ (${err.name})`;
-        }
-      } else {
-        msg += ' | getUserMedia: ❌ Not supported on this TV browser';
-      }
-      out.textContent = msg;
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          s.getTracks().forEach(t => t.stop());
+          msg += ' | Mic: ✅ Allowed';
+        } catch (err) { msg += ` | Mic: ❌ (${err.name})`; }
+      } else { msg += ' | getUserMedia: ❌ Not supported'; }
+      if (st) st.textContent = msg;
     }
 
-    async function startSmartMic(targetId = 'chatIn') {
+    async function startSmartMic(targetId = 'chatInput') {
       const st = document.getElementById('micStatus');
       const btn = document.getElementById('micBtn');
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-
       if (!SpeechRec) {
-        if (st) st.textContent = '❌ Is TV browser mein Web Speech Mic API band hai. Side wale 1-Tap chips ya TV Key use karein!';
+        if (st) st.textContent = '❌ TV browser mein Speech API band hai. Quick Chips ya TV Key use karein.';
         return;
       }
-
-      // Explicitly request mic permission first (fixes silent fail on Android/Fire TV)
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           const s = await navigator.mediaDevices.getUserMedia({ audio: true });
           s.getTracks().forEach(t => t.stop());
         } catch (e) {
-          if (st) st.textContent = `❌ Mic permission denied (${e.name}). Browser settings mein Mic Allow karein.`;
+          if (st) st.textContent = `❌ Mic permission denied (${e.name}).`;
           return;
         }
       }
-
       const rec = new SpeechRec();
-      rec.lang = langs[lIdx] === 'English' ? 'en-IN' : 'hi-IN';
+      rec.lang = state.lang === 'en' ? 'en-IN' : 'hi-IN';
       rec.interimResults = false;
-      rec.maxAlternatives = 1;
-
-      if (btn) { btn.classList.add('listening'); btn.textContent = '🎙️ Sun raha hoon...'; }
-      if (st) st.textContent = '🎙️ Ab boliye (Speaking)...';
-
+      if (btn) btn.classList.add('listening');
+      if (st) st.textContent = '🎙️ Sun raha hoon... boliye!';
       rec.onresult = (e) => {
-        const text = e.results?.[0]?.[0]?.transcript || '';
+        const txt = e.results?.[0]?.[0]?.transcript || '';
         const target = document.getElementById(targetId);
-        if (target) target.value = (target.value ? target.value + ' ' : '') + text;
-        if (st) st.textContent = '✅ Suna gaya: "' + text + '"';
-        if (targetId === 'chatIn' && text.trim()) sendDoubt();
+        if (target) target.value = (target.value ? target.value + ' ' : '') + txt;
+        if (st) st.textContent = '✅ Suna: "' + txt + '"';
+        if (targetId === 'chatInput' && txt.trim()) sendChat();
       };
-      rec.onerror = (e) => {
-        if (st) st.textContent = `⚠️ Mic error: ${e.error}. Network ya mic check karein.`;
-      };
-      rec.onend = () => {
-        if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤 Bolen (Mic)'; }
-      };
+      rec.onerror = (e) => { if (st) st.textContent = '⚠️ Mic error: ' + e.error; };
+      rec.onend = () => { if (btn) btn.classList.remove('listening'); };
       rec.start();
     }
 
-    function askQuick(q) { document.getElementById('chatIn').value = q; sendDoubt(); }
+    function askQuick(q) { document.getElementById('chatInput').value = q; sendChat(); }
 
-    async function sendDoubt() {
-      const inp = document.getElementById('chatIn');
-      const log = document.getElementById('chatLog');
-      const q = (inp.value || '').trim();
-      if (!q) return;
-      inp.value = '';
-      log.innerHTML += `<div class="msg usr">${q}</div>`;
-      try {
-        const r = await fetch(`${WORKER}/ai`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: `${batches[bIdx]} (${langs[lIdx]}): ${q}` })
-        });
-        const d = await r.json();
-        const ans = d.reply || d.text || JSON.stringify(d);
-        log.innerHTML += `<div class="msg bot">${ans}</div>`;
-        addXP(5);
-        if ('speechSynthesis' in window) {
-          const u = new SpeechSynthesisUtterance(ans); u.lang = langs[lIdx]==='English'?'en-IN':'hi-IN'; speechSynthesis.speak(u);
-        }
-      } catch (e) {
-        log.innerHTML += `<div class="msg bot">Worker connection error.</div>`;
-      }
-      log.scrollTop = log.scrollHeight;
-    }
-
-    // Reverse Teacher (Feynman)
     async function evaluateFeynman() {
       const topic = document.getElementById('feynTopic').value.trim();
       const exp = document.getElementById('feynExp').value.trim();
       const box = document.getElementById('feynResult');
-      if (!exp) { box.style.display='block'; box.textContent='Pehle apni explanation likhein ya mic se bolein.'; return; }
+      if (!exp) { box.style.display='block'; box.textContent='Pehle topic explain karein.'; return; }
       box.style.display='block'; box.textContent='AI evaluate kar raha hai...';
       try {
         const r = await fetch(`${WORKER}/ai`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: `Act as a friendly teacher. Student tried to explain "${topic}" like this: "${exp}". Give a score out of 10, point out 1 missing concept, and 1 encouraging tip in Hinglish.` })
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ prompt: `Act as a friendly teacher. Student explained "${topic}": "${exp}". Give score out of 10, 1 missing concept, and 1 tip in Hinglish.` })
         });
         const d = await r.json();
-        box.textContent = d.reply || d.text || 'Concept check complete!';
-        addXP(20);
-      } catch (e) {
-        box.textContent = 'Score: 8/10 (Local feedback) — Explanation acchi hai, bas formula aur SI unit bhi mention karein.';
+        box.textContent = d.reply || d.text || 'Evaluation complete!';
+      } catch(e) {
+        box.textContent = 'Score: 8/10 (Local) — Explanation acchi hai, bas formula aur SI unit bhi add karein.';
       }
     }
 
-    // Mistake DNA Vault
+    let mistakes = JSON.parse(localStorage.getItem('st_mistakes_v25') || '[]');
     function renderMistakes() {
       const box = document.getElementById('mistakeList');
+      if (!box) return;
       if (!mistakes.length) { box.innerHTML = '<div style="font-size:12px;color:var(--muted);">Abhi koi mistake saved nahi hai.</div>'; return; }
-      box.innerHTML = mistakes.map((m, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;background:#F8FAFC;">
-          <div><strong>${m.topic}</strong><div style="font-size:12px;color:var(--muted);">${m.note}</div></div>
-          <button class="btn red" onclick="delMistake(${i})">Done ✓</button>
-        </div>
-      `).join('');
+      box.innerHTML = mistakes.map((m,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;background:#F8FAFC;"><div><strong>${m.topic}</strong><div style="font-size:12px;color:var(--muted);">${m.note}</div></div><button class="ctrl-btn danger" onclick="delMistake(${i})">Done ✓</button></div>`).join('');
     }
     function addMistake() {
-      const t = document.getElementById('mTopic').value.trim();
-      const n = document.getElementById('mNote').value.trim();
-      if (!t || !n) return;
-      mistakes.unshift({ topic: t, note: n });
-      localStorage.setItem('st_mistakes_v24', JSON.stringify(mistakes));
-      document.getElementById('mTopic').value = '';
-      document.getElementById('mNote').value = '';
-      addXP(10);
+      const t=document.getElementById('mTopic').value.trim(), n=document.getElementById('mNote').value.trim();
+      if(!t||!n) return;
+      mistakes.unshift({topic:t,note:n});
+      localStorage.setItem('st_mistakes_v25', JSON.stringify(mistakes));
+      document.getElementById('mTopic').value=''; document.getElementById('mNote').value='';
       renderMistakes();
     }
-    function delMistake(i) { mistakes.splice(i,1); localStorage.setItem('st_mistakes_v24', JSON.stringify(mistakes)); renderMistakes(); }
+    function delMistake(i){ mistakes.splice(i,1); localStorage.setItem('st_mistakes_v25', JSON.stringify(mistakes)); renderMistakes(); }
+
+    let eyeInt=null, eyeSec=1200;
+    function startEyeTimer(){
+      clearInterval(eyeInt); eyeSec=1200;
+      eyeInt=setInterval(()=>{
+        eyeSec--;
+        const m=Math.floor(eyeSec/60), s=eyeSec%60;
+        document.getElementById('eyeTimerDisp').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        if(eyeSec<=0){ clearInterval(eyeInt); document.getElementById('eyeOverlay').classList.add('show'); }
+      },1000);
+    }
+    function stopEyeTimer(){ clearInterval(eyeInt); eyeSec=1200; document.getElementById('eyeTimerDisp').textContent='20:00'; }
     renderMistakes();
 
-    // Eye Guard
-    function startEyeTimer() {
-      clearInterval(eyeInt); eyeSec = 1200;
-      eyeInt = setInterval(() => {
-        eyeSec--;
-        const m = Math.floor(eyeSec/60), s = eyeSec%60;
-        document.getElementById('eyeTimerDisp').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-        if (eyeSec <= 0) { clearInterval(eyeInt); document.getElementById('eyeOverlay').classList.add('show'); }
-      }, 1000);
+    renderAll();
     }
-    function stopEyeTimer() { clearInterval(eyeInt); eyeSec = 1200; document.getElementById('eyeTimerDisp').textContent = '20:00'; }
 
-    // YouTube classroom
-    async function loadVids(ch) {
-      const box = document.getElementById('vidList'); box.innerHTML = 'Loading...';
+    function cycleLang() {
+      const order = ['both','hi','en'];
+      state.lang = order[(order.indexOf(state.lang)+1)%3];
+      renderAll();
+    }
+
+    function sLabel(s) {
+      return state.lang === 'en' ? s.k : (state.lang === 'hi' ? s.hi : `${s.hi} (${s.k})`);
+    }
+
+    function renderAll() {
+      const lbl = state.lang === 'en' ? '🌐 Full English' : (state.lang === 'hi' ? '🌐 पूरा हिंदी' : '🌐 हिंदी + English');
+      document.getElementById('langSwitch').textContent = lbl;
+      document.getElementById('batchLabel').textContent = `Class ${state.cls} • ${state.board}${state.stream!=='General'?' • '+state.stream:''} ▾`;
+      document.getElementById('bannerTag').textContent = `${state.board} • CLASS ${state.cls} • ${state.stream}`;
+      document.getElementById('catchStat').textContent = `CatchUp: ${catchup.length}`;
+      document.getElementById('homeDone').textContent = catchup.length;
+      document.getElementById('homeScore').textContent = catchup.length * 10;
+
+      const hs = document.getElementById('homeSubjects');
+      hs.innerHTML = '';
+      (SUBJS[state.stream] || SUBJS.General).forEach(s => {
+        const c = document.createElement('button');
+        c.className = 'subj-card';
+        c.onclick = () => { curSubj = s.k; curCh = (CHS[s.k]||['Chapter 1'])[0]; openView('lec'); };
+        c.innerHTML = `<div class="subj-ico">${s.ico}</div><strong>${sLabel(s)}</strong><small>${(CHS[s.k]||[]).length} Chapters • 10 Teachers</small>`;
+        hs.appendChild(c);
+      });
+
+      const st = document.getElementById('subjTabs');
+      st.innerHTML = '';
+      (SUBJS[state.stream] || SUBJS.General).forEach(s => {
+        const p = document.createElement('button');
+        p.className = 'pill' + (s.k === curSubj ? ' active' : '');
+        p.textContent = sLabel(s);
+        p.onclick = () => { curSubj = s.k; curCh = (CHS[s.k]||['Chapter 1'])[0]; renderAll(); };
+        st.appendChild(p);
+      });
+
+      renderChapters();
+      renderDPP();
+      renderPYQs();
+    }
+
+    function openView(v) {
+      ['homeView','lecView','dppView','testsView','booksView','feynmanView','mistakeView','focusView'].forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById(v + 'View').classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const map = { home:'navHome', lec:'navLec', dpp:'navDpp', tests:'navTests', books:'navBooks', feynman:'navFeynman', mistake:'navMistake', focus:'navFocus' };
+      if (map[v]) document.getElementById(map[v]).classList.add('active');
+      if (v === 'tests') startTest('unit10');
+    }
+
+    function renderChapters() {
+      document.getElementById('tabCh').classList.add('active');
+      document.getElementById('tabTea').classList.remove('active');
+      const box = document.getElementById('playlistBox'); box.innerHTML = '';
+      (CHS[curSubj] || ['Chapter 1']).forEach((ch, i) => {
+        const key = `${state.cls}|${curSubj}|${ch}`;
+        const done = catchup.includes(key);
+        const row = document.createElement('div');
+        row.className = 'lec-item';
+        row.innerHTML = `<div style="flex:1;" onclick="loadTeachers('${ch.replace(/'/g,"\'")}')"><strong>${i+1}. ${ch}</strong><small>10 Teachers available</small></div><button type="button" class="catch-btn ${done?'done':''}" onclick="toggleCatch('${key.replace(/'/g,"\'")}')">${done?'✓ Done':'CatchUp'}</button>`;
+        box.appendChild(row);
+      });
+    }
+
+    function toggleCatch(key) {
+      if (catchup.includes(key)) catchup = catchup.filter(x => x !== key); else catchup.push(key);
+      localStorage.setItem('st_catch_v23', JSON.stringify(catchup));
+      renderAll();
+    }
+
+    async function loadTeachers(ch) {
+      curCh = ch;
+      document.getElementById('tabTea').classList.add('active');
+      document.getElementById('tabCh').classList.remove('active');
+      const box = document.getElementById('playlistBox');
+      box.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px;">Loading 10 teachers...</div>';
       try {
-        const r = await fetch(`${WORKER}/yt?q=${encodeURIComponent(batches[bIdx]+' '+ch+' one shot')}&videoEmbeddable=true`);
+        const r = await fetch(`${WORKER}/yt?q=${encodeURIComponent(state.board+' Class '+state.cls+' '+curSubj+' '+ch+' one shot')}&videoEmbeddable=true`);
         const d = await r.json();
-        const items = (d.items||[]).slice(0,6);
-        box.innerHTML = '';
-        items.forEach((it, i) => {
-          const vid = (it.id && it.id.videoId) || (typeof it.id === 'string' ? it.id : '');
-          if (!vid) return;
-          const b = document.createElement('button');
-          b.className = 'btn';
-          b.textContent = `${i+1}. ${(it.snippet?.title||ch).slice(0,38)}`;
-          b.onclick = () => {
-            document.getElementById('vEmpty').style.display='none';
-            const fr = document.getElementById('ytFrame'); fr.style.display='block';
-            fr.src = `https://www.youtube.com/embed/${vid}?enablejsapi=1&autoplay=1&rel=0`;
-            document.getElementById('nowLbl').textContent = it.snippet?.title || ch;
-            const ext = document.getElementById('ytExt'); ext.href='https://www.youtube.com/watch?v='+vid; ext.style.display='inline-block';
-          };
-          box.appendChild(b);
-        });
-      } catch(e) { box.innerHTML = 'API error'; }
+        videos = (d.items || []).slice(0, 10).map((it, i) => ({
+          vid: (it.id && it.id.videoId) || (typeof it.id === 'string' ? it.id : ''),
+          title: it.snippet?.title || `${ch} Lecture ${i+1}`,
+          ch: it.snippet?.channelTitle || TEACHERS[i%10]
+        })).filter(v => v.vid);
+        renderTeachers();
+      } catch(e) {
+        box.innerHTML = '<div style="padding:12px;color:var(--danger);font-size:13px;">Worker API error.</div>';
+      }
     }
-    function ytCmd(func, args=[]) { const f=document.getElementById('ytFrame'); if(f?.contentWindow) f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*'); }
-    function toggleYT() { paused=!paused; ytCmd(paused?'pauseVideo':'playVideo'); }
 
-    // TV Keyboard
+    function renderTeachers() {
+      const box = document.getElementById('playlistBox'); box.innerHTML = '';
+      const list = videos.length ? videos : TEACHERS.map((t, i) => ({ vid:'', title:`${curCh} Lecture ${i+1}`, ch:t }));
+      list.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.className = 'lec-item';
+        b.onclick = () => v.vid ? playVid(i) : loadTeachers(curCh);
+        b.innerHTML = `<div><strong>${i+1}. ${v.title}</strong><small>${v.ch}</small></div>`;
+        box.appendChild(b);
+      });
+    }
+
+    function ytCmd(func, args=[]) { const f = document.getElementById('ytFrame'); if (f?.contentWindow) f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*'); }
+    function playVid(i) {
+      const v = videos[i]; if (!v) return; paused = false;
+      document.getElementById('playerEmpty').style.display = 'none';
+      const fr = document.getElementById('ytFrame'); fr.style.display = 'block';
+      fr.src = `https://www.youtube.com/embed/${v.vid}?enablejsapi=1&autoplay=1&rel=0`;
+      document.getElementById('nowLabel').textContent = `${v.ch} • ${v.title.slice(0,38)}`;
+      const lk = document.getElementById('ytLink'); lk.href = `https://www.youtube.com/watch?v=${v.vid}`; lk.style.display = 'inline-block';
+    }
+    function toggleYT() { paused = !paused; ytCmd(paused ? 'pauseVideo' : 'playVideo'); }
+    function seekYT(d) { ytCmd('seekTo', [d, true]); }
+    function nextSpeed() { spIdx = (spIdx+1)%speeds.length; document.getElementById('spdBtn').textContent = speeds[spIdx]+'x'; ytCmd('setPlaybackRate', [speeds[spIdx]]); }
+
+    function enterTheater() { document.getElementById('videoBox').classList.add('theater-mode'); document.getElementById('tHud').classList.add('active'); if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); }
+    function exitTheater() { document.getElementById('dDrawer').classList.remove('open'); document.getElementById('videoBox').classList.remove('theater-mode'); document.getElementById('tHud').classList.remove('active'); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }
+    function toggleDrawer() { document.getElementById('dDrawer').classList.toggle('open'); }
+    function openFullscreenDoubt() { openView('lec'); enterTheater(); document.getElementById('dDrawer').classList.add('open'); }
+
+    function renderDPP() {
+      document.getElementById('dppTitle').textContent = `DPP — Class ${state.cls} • ${curSubj} • ${curCh}`;
+      document.getElementById('dppBody').innerHTML = `
+        <div class="q-box"><strong>Q1 (MCQ): Select the correct statement for ${curCh}:</strong><button class="opt-btn" onclick="pickDpp(this,'q1','A')">A) Standard formula with SI units</button><button class="opt-btn" onclick="pickDpp(this,'q1','B')">B) Random approximation</button></div>
+        <div class="q-box"><strong>Q2 (Written — 2 Marks): Write the definition/law of ${curCh}:</strong><textarea class="ta-box" id="dppW1" placeholder="Type your answer..."></textarea></div>
+      `;
+    }
+    function pickDpp(b, q, v) { b.parentElement.querySelectorAll('.opt-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); dppAns[q] = v; }
+    function submitDPP() {
+      const w = (document.getElementById('dppW1')?.value||'').trim();
+      const s = (dppAns.q1==='A'?2:0) + (w.length>=12?2:0);
+      document.getElementById('dppRes').textContent = `Score: ${s}/4`;
+    }
+
+    function startTest(k, btn) {
+      if (btn) { document.querySelectorAll('#testsView .pill').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); }
+      const map = { unit10:600, unit20:1200, half:10800, preboard:11700, board:11700 };
+      remSec = map[k] || 600; clearInterval(tInt);
+      tInt = setInterval(() => {
+        remSec = Math.max(0, remSec-1);
+        const h = Math.floor(remSec/3600), m = Math.floor((remSec%3600)/60), s = remSec%60;
+        document.getElementById('timerBox').textContent = `⏱️ ${h?h+':':''}${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      }, 1000);
+      document.getElementById('testBody').innerHTML = `
+        <div class="q-box"><strong>Section A (MCQ):</strong> ${state.board} Class ${state.cls} ${curSubj} — ${curCh}<button class="opt-btn" onclick="this.classList.toggle('selected')">Option A</button><button class="opt-btn" onclick="this.classList.toggle('selected')">Option B</button></div>
+        <div class="q-box"><strong>Section B (Subjective):</strong> Explain key derivation/steps of ${curCh}.<textarea class="ta-box" id="examW"></textarea></div>
+      `;
+    }
+    function submitTest() {
+      const w = (document.getElementById('examW')?.value||'').trim();
+      document.getElementById('testRes').textContent = w.length>=20 ? 'Result: 88% (Strong Attempt)' : 'Result: 55% (Write full steps)';
+    }
+
+    function renderPYQs() {
+      const data = [
+        {t:"Class 10 Science PYQs",d:"Ohm's Law, Refraction, Carbon Compounds, Life Processes."},
+        {t:"Class 10 Maths PYQs",d:"Quadratic Equations, AP, Trigonometry, Surface Areas."},
+        {t:"Class 12 Physics PYQs",d:"Gauss Law, Wheatstone Bridge, EMI, Lens Maker Formula."},
+        {t:"Class 12 Chem/Bio/Maths",d:"Nernst Equation, Rate Law, Calculus, Genetics."}
+      ];
+      document.getElementById('pyqList').innerHTML = data.map(x=>`<div class="subj-card"><div class="subj-ico">📄</div><strong>${x.t}</strong><small>${x.d}</small></div>`).join('');
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById('chatInput'), log = document.getElementById('chatLog'), q = (inp.value||'').trim();
+      if (!q) return; inp.value = '';
+      log.innerHTML += `<div class="bubble usr">${q}</div>`;
+      const tl = q.toLowerCase();
+      if (tl.includes('test')) { openView('tests'); log.innerHTML += `<div class="bubble bot">Opened Test Series.</div>`; return; }
+      if (tl.includes('dpp')) { openView('dpp'); log.innerHTML += `<div class="bubble bot">Opened Chapter DPP.</div>`; return; }
+      try {
+        const r = await fetch(`${WORKER}/ai`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ prompt:`${state.board} Class ${state.cls} ${curSubj} ${curCh}: ${q}` }) });
+        const d = await r.json();
+        const ans = d.reply || d.text || JSON.stringify(d);
+        log.innerHTML += `<div class="bubble bot">${ans}</div>`;
+        if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(ans); u.lang = state.lang==='en'?'en-IN':'hi-IN'; speechSynthesis.speak(u); }
+      } catch(e) { log.innerHTML += `<div class="bubble bot">Network error.</div>`; }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function startMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+      const r = new SR(); r.lang = state.lang==='en'?'en-IN':'hi-IN';
+      r.onresult = e => { document.getElementById('chatInput').value = e.results[0][0].transcript; sendChat(); };
+      r.start();
+    }
+
     const KROWS = [['1','2','3','4','5','6','7','8','9','0'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','?'],['z','x','c','v','b','n','m',',','.','!']];
     function openKbd() {
-      const b=document.getElementById('kbdRows');
-      if(!b.childElementCount) { KROWS.forEach(r=>{ const d=document.createElement('div'); d.className='kbd-row'; r.forEach(c=>{ const k=document.createElement('button'); k.className='k-btn'; k.textContent=c; k.onclick=()=>document.getElementById('kbdPreview').value+=c; d.appendChild(k); }); b.appendChild(d); }); }
-      document.getElementById('kbdPreview').value = document.getElementById('chatIn').value;
-      document.getElementById('kbdModal').classList.add('open');
+      const b = document.getElementById('kbdRows');
+      if (!b.childElementCount) {
+        KROWS.forEach(r => { const d=document.createElement('div'); d.className='kbd-row'; r.forEach(c=>{ const k=document.createElement('button'); k.className='k-btn'; k.textContent=c; k.onclick=()=>kbdAdd(c); d.appendChild(k); }); b.appendChild(d); });
+      }
+      document.getElementById('kbdPreview').value = document.getElementById('chatInput').value;
+      document.getElementById('kbdModal').style.display = 'flex';
     }
-    function kbdSend() { document.getElementById('chatIn').value = document.getElementById('kbdPreview').value; document.getElementById('kbdModal').classList.remove('open'); sendDoubt(); }
+    function kbdAdd(c) { document.getElementById('kbdPreview').value += c; }
+    function kbdDel() { const p=document.getElementById('kbdPreview'); p.value=p.value.slice(0,-1); }
+    function kbdSend() { document.getElementById('chatInput').value = document.getElementById('kbdPreview').value; document.getElementById('kbdModal').style.display='none'; sendChat(); }
 
-    // D-Pad navigation
+    // D-Pad Remote Spatial Navigation
     document.addEventListener('keydown', e => {
       const tag = document.activeElement?.tagName || '';
-      if (tag==='INPUT'||tag==='TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key)) return;
       e.preventDefault();
-      const els = Array.from(document.querySelectorAll('button,a[href]')).filter(el=>{ const r=el.getBoundingClientRect(); return r.width>0 && r.height>0 && getComputedStyle(el).visibility!=='hidden'; });
+      const els = Array.from(document.querySelectorAll('button,a[href]')).filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+      });
       const cur = document.activeElement;
       if (!els.includes(cur)) { els[0]?.focus(); return; }
-      const cr=cur.getBoundingClientRect(), cx=cr.left+cr.width/2, cy=cr.top+cr.height/2;
-      let best=null, score=Infinity;
+      const cr = cur.getBoundingClientRect(), cx = cr.left+cr.width/2, cy = cr.top+cr.height/2;
+      let best = null, score = Infinity;
       for (const el of els) {
-        if (el===cur) continue;
-        const r=el.getBoundingClientRect(), dx=(r.left+r.width/2)-cx, dy=(r.top+r.height/2)-cy;
-        const ok=(e.key==='ArrowDown'&&dy>8)||(e.key==='ArrowUp'&&dy<-8)||(e.key==='ArrowRight'&&dx>8)||(e.key==='ArrowLeft'&&dx<-8);
+        if (el === cur) continue;
+        const r = el.getBoundingClientRect(), dx = (r.left+r.width/2)-cx, dy = (r.top+r.height/2)-cy;
+        const ok = (e.key==='ArrowDown'&&dy>8)||(e.key==='ArrowUp'&&dy<-8)||(e.key==='ArrowRight'&&dx>8)||(e.key==='ArrowLeft'&&dx<-8);
         if (!ok) continue;
-        const s=Math.hypot(dx,dy)+(e.key==='ArrowUp'||e.key==='ArrowDown'?Math.abs(dx)*1.8:Math.abs(dy)*1.8);
-        if (s<score) { score=s; best=el; }
+        const s = Math.hypot(dx,dy) + (e.key==='ArrowUp'||e.key==='ArrowDown' ? Math.abs(dx)*1.8 : Math.abs(dy)*1.8);
+        if (s < score) { score = s; best = el; }
       }
-      if (best) { best.focus(); best.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+      if (best) { best.focus(); best.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
     });
+
+    renderAll();
   </script>
 </body>
 </html>

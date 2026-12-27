@@ -1,6 +1,7 @@
-# Saraswati TV v24 — Mic Fix + Unique Student Features
+# Saraswati TV v25 — Complete Study Hub + Mic Fix & Unique Lab
 
-- **Smart Mic Fix:** Explicit `getUserMedia` permission check, live diagnostic tool (`Check TV Mic Permission`), and 1-tap Remote Doubt Chips fallback for TV browsers that block Web Speech API.
-- **Unique Feature 1 — Reverse Teacher (Feynman) Mode:** Student teaches the topic to the AI, and the AI scores the explanation (out of 10) and spots missing concepts.
-- **Unique Feature 2 — Mistake DNA Vault:** Personal error diary saved in localStorage so students review weak spots before exams.
-- **Unique Feature 3 — 20-20-20 Eye Guard:** Built-in TV study eye-break timer and fullscreen break reminder.
+Restores **100% of v23** (ALL Subjects, Separate Subject Cards, Chapters, CatchUp, 10 Teachers, DPP, Test Series, 10-Yr PYQ Library, 3 Languages, PCM/PCB Separate Streams, D-Pad TV Remote Navigation) **AND** adds:
+- **Smart Mic Fix** (explicit `getUserMedia` permission, live `Mic Check` diagnostic, 1-Tap Instant Doubt Chips)
+- **Reverse Teacher Mode** (student teaches AI, AI scores /10)
+- **Mistake DNA Vault** (saved error revision diary)
+- **20-20-20 TV Eye Guard** (eye-break reminder timer)
