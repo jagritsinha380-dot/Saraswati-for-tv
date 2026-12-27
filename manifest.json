@@ -1,10 +1,8 @@
 {
-  "name": "Saraswati TV",
+  "name": "Saraswati TV — PW Style TV App",
   "short_name": "Saraswati TV",
   "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#060913",
-  "theme_color": "#eab308",
-  "description": "Free learning app for UP Board, CBSE & ICSE (Classes 6-12) with TV Remote D-Pad Navigation"
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19"
 }

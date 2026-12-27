@@ -1,5 +1,6 @@
-# सरस्वती टीवी v18 (हिंदी + अंग्रेज़ी)
+# सरस्वती टीवी v19 — Free Hub Smart TV App
 
-- बड़ा फ़ोटो कार्ड हटाकर साइडबार में छोटा गोल (circular) फ़ोटो आइकन लगाया गया है।
-- Netflix-स्टाइल 'S' ड्रॉ-एनिमेशन + नीचे छोटा फ़ोटो (जो खुलते ही गायब हो जाता है) + पूरे ऐप का ज़ूम-आउट ट्रांज़िशन।
-- हिंदी + अंग्रेज़ी टॉगल, Alexa-मुक्त इन-बिल्ट स्पीकिंग, माइक, टीवी कीबोर्ड, डीपीपी, टेस्ट और 10-वर्ष PYQ।
+- Mobile Free Hub dashboard adapted horizontally for TV with D-Pad spatial remote navigation.
+- Netflix-style 'S' splash intro + small founder avatar + zoom-out transition.
+- Board/Class/Stream selector (UPMSP, CBSE, ICSE; Class 6-12; PCM & PCB separate).
+- CatchUp tracking, 10 teachers per chapter, remote video controls, Fullscreen + AI drawer, DPP, Tests, and 10-Year PYQ.
