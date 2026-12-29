@@ -1,11 +1,11 @@
 /**
- * Saraswati for TV — Core Controller (v25)
- * Fixes:
- *  - Single-subject view (Physics shows ONLY Physics, full line-by-line chapters below, NO side Chemistry menu)
- *  - Smooth animated transitions
+ * Saraswati for TV — Core Controller (v26 — PW Videos Only Edition)
+ * Includes:
+ *  - Strict Physics Wallah (PW) only filter — 10 videos per chapter
+ *  - Neutral brand logo slot (NO unauthorized PW logo until approved)
+ *  - Single-subject view (Physics shows ONLY Physics, full line-by-line chapters below)
  *  - Fixed Doubt Session (Live Cloudflare Worker + Voice + Smart Offline Backup)
  *  - Full-syllabus Multi-Section Exam Engine (Classes 6–12: UT, Half-Yearly, Pre-Board, Annual, Board)
- *  - Fire TV D-pad remote keyboard navigation
  */
 (function () {
   const state = {
@@ -13,11 +13,17 @@
     lang: "hg",
     activeSubjectId: "physics",
     selectedExamType: "unit_test",
-    exam: null,          // { blueprint, questions, answers: {}, currentIdx: 0, timerId, secLeft }
-    lastNav: "home"
+    exam: null,
+    lastNav: "home",
+    activeChapter: null
   };
 
   const $ = id => document.getElementById(id);
+
+  // Allow official partner logo injection ONLY after approval
+  if (window.PW_CONFIG && window.PW_CONFIG.PARTNER_LOGO_URL) {
+    $("brandLogoBox").innerHTML = `<img src="${window.PW_CONFIG.PARTNER_LOGO_URL}" alt="Partner Logo" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />`;
+  }
 
   function showView(name) {
     document.querySelectorAll(".view-panel").forEach(v => v.classList.remove("active"));
@@ -36,14 +42,14 @@
     const heroTitle = $("heroTitle");
     const heroDesc = $("heroDesc");
     if (l === "hi") {
-      heroTitle.textContent = "सरस्वती फॉर टीवी में आपका स्वागत है";
-      heroDesc.textContent = "अपना विषय चुनें — हर विषय में केवल उसी के पूरे अध्याय लाइन-वाइज दिखेंगे, बिना किसी साइड मेनू भीड़ के। लाइव डाउट सेशन और फुल सिलेबस एग्जाम (यूनिट टेस्ट से बोर्ड तक) तैयार हैं।";
+      heroTitle.textContent = "सरस्वती फॉर टीवी — PW वीडियो एडिशन";
+      heroDesc.textContent = "छात्रों के लिए पूरी तरह मुफ़्त। हर विषय में केवल उसी के पूरे अध्याय लाइन-वाइज़ दिखेंगे, और हर अध्याय के लिए केवल Physics Wallah (PW) के 10-10 वीडियो आएँगे। आधिकारिक PW लोगो उनकी अनुमति मिलने के बाद ही जोड़ा जाएगा।";
     } else if (l === "en") {
-      heroTitle.textContent = "Welcome to Saraswati for TV";
-      heroDesc.textContent = "Select a subject to view its full line-by-line chapter list with zero side clutter. Includes a fixed Live AI Doubt Session and full-syllabus Exams for Classes 6–12.";
+      heroTitle.textContent = "Saraswati for TV — PW Videos Edition";
+      heroDesc.textContent = "Completely free for students. Each subject shows only its full line-by-line chapters, with 10 Physics Wallah (PW)-only videos per chapter. Official PW logo slot is kept blank pending approval.";
     } else {
       heroTitle.textContent = "Welcome to Saraswati for TV";
-      heroDesc.textContent = "Apna subject chunein — har subject mein sirf usi ke poore chapters line-wise dikhenge, bina kisi side clutter ke. Live Doubt Session aur full syllabus Exams (Unit Test se Board tak) ready hain.";
+      heroDesc.textContent = "Completely free for students. Har subject mein sirf usi ke poore chapters line-wise dikhenge — aur har chapter mein 10 Physics Wallah (PW) ke videos hi aayenge. Official PW logo approval ke baad add hoga.";
     }
     $("subjHeading").textContent = `Subjects — Class ${state.cls}`;
     $("doubtStatusChip").textContent = `Ready • Class ${state.cls}`;
@@ -66,6 +72,7 @@
         <p>${s.desc}</p>
         <div class="subject-meta">
           <span class="chip purple">${chapters.length} Chapters</span>
+          <span class="chip green">${chapters.length * 10} PW Videos</span>
           <span class="chip">${s.tag}</span>
         </div>
       `;
@@ -83,9 +90,9 @@
 
     $("subjIcon").textContent = subj.icon;
     $("subjTitle").textContent = state.lang === "hi" ? `${subj.hi} (${subj.name})` : `${subj.name} — ${subj.hi}`;
-    $("subjMeta").textContent = `Class ${state.cls} • ${subj.tag} • Full Line-by-Line Syllabus • ${chapters.length} Chapters`;
+    $("subjMeta").textContent = `Class ${state.cls} • ${subj.tag} • Full Line-by-Line Syllabus • ${chapters.length} Chapters • 10 PW Videos Each`;
     $("chaptersLabel").textContent = `${subj.name} — Complete Chapters (Line-by-Line)`;
-    $("chaptersCount").textContent = `${chapters.length} Chapters`;
+    $("chaptersCount").textContent = `${chapters.length} Chapters (${chapters.length * 10} PW Videos)`;
     $("chapterDetailBox").style.display = "none";
 
     const list = $("chapterListFull");
@@ -95,7 +102,7 @@
       const row = document.createElement("div");
       row.className = "chapter-row focusable";
       row.tabIndex = 0;
-      row.style.animationDelay = `${idx * 45}ms`;
+      row.style.animationDelay = `${idx * 40}ms`;
       row.innerHTML = `
         <div class="chapter-row-left">
           <div class="chapter-num">${String(ch.no).padStart(2, "0")}</div>
@@ -106,48 +113,97 @@
         </div>
         <div class="chapter-row-right">
           <span class="marks-pill">${ch.marks}</span>
-          <button class="btn-secondary focusable ch-doubt-btn" style="padding:8px 14px; font-size:13px;">Ask Doubt</button>
-          <button class="btn-primary focusable ch-open-btn" style="padding:8px 14px; font-size:13px;">Topics →</button>
+          <button class="btn-primary focusable ch-pw-btn" style="padding:8px 14px; font-size:13px;">▶ 10 PW Videos</button>
+          <button class="btn-secondary focusable ch-doubt-btn" style="padding:8px 14px; font-size:13px;">Doubt</button>
         </div>
       `;
-      row.querySelector(".ch-open-btn").addEventListener("click", (e) => {
+      row.querySelector(".ch-pw-btn").addEventListener("click", (e) => {
         e.stopPropagation();
-        showChapterDetail(subj, ch);
+        openPWChapterVideos(subj, ch);
       });
       row.querySelector(".ch-doubt-btn").addEventListener("click", (e) => {
         e.stopPropagation();
         jumpToDoubtWithPrompt(`${subj.name} Chapter ${ch.no}: ${ch.title} ke important formulas aur exam tips samjhao`);
       });
-      row.addEventListener("click", () => showChapterDetail(subj, ch));
+      row.addEventListener("click", () => openPWChapterVideos(subj, ch));
       list.appendChild(row);
     });
 
     showView("subject");
   }
 
-  function showChapterDetail(subj, ch) {
-    const box = $("chapterDetailBox");
-    box.style.display = "flex";
-    box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <span class="chip purple">${ch.unit} • ${ch.marks}</span>
-          <h3 style="font-size:22px; margin-top:6px;">Ch ${ch.no}: ${ch.title}</h3>
-        </div>
-        <button class="btn-secondary focusable" id="closeChDetailBtn" style="padding:8px 14px; font-size:13px;">Close ✕</button>
-      </div>
-      <div class="topic-tags">
-        ${ch.topics.map(t => `<span class="topic-tag">✓ ${t}</span>`).join("")}
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn-primary focusable" id="chAskBtn">🤖 Ask AI about this Chapter</button>
-        <button class="btn-secondary focusable" id="chExamBtn">📝 Practice Exam</button>
+  // ===== PW-ONLY 10-VIDEO CHAPTER PLAYER =====
+  async function openPWChapterVideos(subj, ch) {
+    state.activeChapter = ch;
+    $("pwVidHeading").textContent = `Ch ${ch.no}: ${ch.title}`;
+    $("pwVidMeta").textContent = `Class ${state.cls} ${subj.name} • Strict Filter: Keval Physics Wallah (PW) Teachers • 10 Videos`;
+    $("pwNowPlaying").textContent = "Loading 10 Physics Wallah (PW) lectures...";
+    $("pwOpenYtLink").style.display = "none";
+    $("pwVideosGrid").innerHTML = "";
+    $("pwPlayerWrap").innerHTML = `
+      <div class="pw-player-empty">
+        <div style="font-size:34px;">⏳</div>
+        <strong>PW Lectures load ho rahe hain...</strong>
+        <span style="font-size:13px; opacity:0.8;">Non-PW channels filtered out</span>
       </div>
     `;
-    $("closeChDetailBtn").addEventListener("click", () => (box.style.display = "none"));
-    $("chAskBtn").addEventListener("click", () => jumpToDoubtWithPrompt(`Explain ${ch.title} (${subj.name} Class ${state.cls}) key concepts and formulas`));
-    $("chExamBtn").addEventListener("click", () => openExamHubForSubject(subj.id));
-    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    showView("pwVideos");
+
+    const videos = await window.PW_CONFIG.fetch10PWVideos(state.cls, subj.name, ch);
+    renderPWVideosGrid(videos, subj, ch);
+  }
+
+  function renderPWVideosGrid(videos, subj, ch) {
+    const grid = $("pwVideosGrid");
+    grid.innerHTML = "";
+    $("pwNowPlaying").textContent = `${videos.length} PW-Only lectures ready — click any card to play`;
+
+    const playVideo = (v, cardEl) => {
+      document.querySelectorAll(".pw-video-card").forEach(c => c.classList.remove("playing"));
+      if (cardEl) cardEl.classList.add("playing");
+
+      const wrap = $("pwPlayerWrap");
+      const ytLink = $("pwOpenYtLink");
+      ytLink.href = v.ytSearchUrl;
+      ytLink.style.display = "inline-flex";
+      $("pwNowPlaying").textContent = `▶ Lecture ${v.no}: ${v.title || v.label} (${v.channel || "Physics Wallah"})`;
+
+      if (v.videoId) {
+        wrap.innerHTML = `<iframe
+          src="https://www.youtube-nocookie.com/embed/${v.videoId}?autoplay=1&playsinline=1&rel=0"
+          title="${v.title || v.label}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      } else {
+        wrap.innerHTML = `
+          <div class="pw-player-empty">
+            <div style="font-size:40px;">📺</div>
+            <strong>${v.label} (PW Only)</strong>
+            <span style="font-size:14px; opacity:0.85; max-width:520px;">Live YouTube API se direct embed ID abhi load nahi hua, lekin niche button se seedha <strong>Physics Wallah</strong> ka exact lecture YouTube par khulega.</span>
+            <a href="${v.ytSearchUrl}" target="_blank" rel="noopener noreferrer" class="btn-white focusable" style="text-decoration:none; margin-top:8px;">▶ Open PW Lecture on YouTube</a>
+          </div>
+        `;
+      }
+    };
+
+    videos.forEach((v, idx) => {
+      const card = document.createElement("button");
+      card.className = "pw-video-card focusable";
+      card.innerHTML = `
+        <div class="pw-thumb-box">
+          ${v.thumb ? `<img src="${v.thumb}" alt="PW lecture thumbnail" />` : `<span style="font-size:15px;">${v.tag}</span><span style="font-size:11px; opacity:0.8; margin-top:4px;">PW Only</span>`}
+          <span class="pw-badge-num">#${v.no}</span>
+          <span class="pw-badge-only">PW ONLY</span>
+        </div>
+        <div style="font-size:14px; font-weight:800; color:var(--text);">${v.title || v.label}</div>
+        <div style="font-size:12px; color:var(--muted);">${v.channel || "Physics Wallah (Filtered)"}</div>
+      `;
+      card.addEventListener("click", () => playVideo(v, card));
+      grid.appendChild(card);
+
+      if (idx === 0) playVideo(v, card);
+    });
   }
 
   // ===== DOUBT SESSION =====
@@ -193,9 +249,7 @@
     });
 
     chip.textContent = `Ready • Class ${state.cls}`;
-    if (result) {
-      appendDoubtMsg("ai", result.text, result.badge);
-    }
+    if (result) appendDoubtMsg("ai", result.text, result.badge);
   }
 
   function jumpToDoubtWithPrompt(promptText) {
@@ -240,12 +294,8 @@
       $("doubtMicBtn").textContent = "🎤 Speak";
       sendDoubt(spoken);
     };
-    rec.onerror = () => {
-      $("doubtMicBtn").textContent = "🎤 Speak";
-    };
-    rec.onend = () => {
-      $("doubtMicBtn").textContent = "🎤 Speak";
-    };
+    rec.onerror = () => { $("doubtMicBtn").textContent = "🎤 Speak"; };
+    rec.onend = () => { $("doubtMicBtn").textContent = "🎤 Speak"; };
     rec.start();
   }
 
@@ -300,13 +350,7 @@
 
       <table class="bp-table">
         <thead>
-          <tr>
-            <th>Section</th>
-            <th>Question Type</th>
-            <th>Questions</th>
-            <th>Marks Each</th>
-            <th>Total</th>
-          </tr>
+          <tr><th>Section</th><th>Question Type</th><th>Questions</th><th>Marks Each</th><th>Total</th></tr>
         </thead>
         <tbody>
           ${bp.sections.map(sec => `
@@ -372,18 +416,12 @@
     let doneCount = 0;
 
     ex.questions.forEach((q, idx) => {
-      const answered = q.kind === "MCQ"
-        ? ex.answers[idx] !== undefined
-        : ex.selfMarks[idx] !== undefined;
+      const answered = q.kind === "MCQ" ? ex.answers[idx] !== undefined : ex.selfMarks[idx] !== undefined;
       if (answered) doneCount++;
-
       const b = document.createElement("button");
       b.className = `pal-btn focusable ${idx === ex.currentIdx ? "current" : answered ? "answered" : ""}`;
       b.textContent = q.num;
-      b.addEventListener("click", () => {
-        ex.currentIdx = idx;
-        renderCurrentQuestion();
-      });
+      b.addEventListener("click", () => { ex.currentIdx = idx; renderCurrentQuestion(); });
       grid.appendChild(b);
     });
     $("paletteProgress").textContent = `${doneCount} / ${ex.questions.length} attempted`;
@@ -394,7 +432,6 @@
     const idx = ex.currentIdx;
     const q = ex.questions[idx];
     const card = $("questionCard");
-
     $("runMeta").textContent = `Section ${q.section} (${q.sectionLabel}) • Q${q.num} of ${ex.questions.length}`;
 
     let bodyHtml = "";
@@ -417,9 +454,7 @@
         <div class="subjective-box">
           <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:6px;">DESCRIPTIVE QUESTION (${q.marks} Marks)</div>
           <p style="font-size:14px; color:var(--muted);">Apni notebook mein answer likhein, phir neeche "Show Model Answer" dabakar apna self-score mark karein.</p>
-          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn-secondary focusable" id="toggleModelBtn">${shown ? "Hide Model Answer" : "👁 Show Model Answer & Rubric"}</button>
-          </div>
+          <div style="margin-top:12px;"><button class="btn-secondary focusable" id="toggleModelBtn">${shown ? "Hide Model Answer" : "👁 Show Model Answer & Rubric"}</button></div>
           ${shown ? `<div style="margin-top:12px; padding:12px; background:#fff; border-radius:10px; border:1px solid var(--border);"><strong>Model Answer:</strong><br/>${q.model}</div>` : ""}
           <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span style="font-size:13px; font-weight:700;">Self-Score:</span>
@@ -449,31 +484,16 @@
     `;
 
     card.querySelectorAll("[data-opt]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        ex.answers[idx] = parseInt(btn.dataset.opt, 10);
-        renderCurrentQuestion();
-      });
+      btn.addEventListener("click", () => { ex.answers[idx] = parseInt(btn.dataset.opt, 10); renderCurrentQuestion(); });
     });
-
     const toggleModel = $("toggleModelBtn");
-    if (toggleModel) {
-      toggleModel.addEventListener("click", () => {
-        ex.showModel[idx] = !ex.showModel[idx];
-        renderCurrentQuestion();
-      });
-    }
-
+    if (toggleModel) toggleModel.addEventListener("click", () => { ex.showModel[idx] = !ex.showModel[idx]; renderCurrentQuestion(); });
     card.querySelectorAll("[data-self]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        ex.selfMarks[idx] = parseInt(btn.dataset.self, 10);
-        renderCurrentQuestion();
-      });
+      btn.addEventListener("click", () => { ex.selfMarks[idx] = parseInt(btn.dataset.self, 10); renderCurrentQuestion(); });
     });
-
     if ($("prevQBtn")) $("prevQBtn").addEventListener("click", () => { if (idx > 0) { ex.currentIdx--; renderCurrentQuestion(); } });
     if ($("nextQBtn")) $("nextQBtn").addEventListener("click", () => { ex.currentIdx++; renderCurrentQuestion(); });
     if ($("finishExamBtn")) $("finishExamBtn").addEventListener("click", submitExam);
-
     renderPalette();
   }
 
@@ -481,11 +501,7 @@
     if (!state.exam) return;
     if (state.exam.timerId) clearInterval(state.exam.timerId);
     const ex = state.exam;
-
-    let scored = 0;
-    let total = 0;
-    let mcqCorrect = 0;
-    let mcqTotal = 0;
+    let scored = 0, total = 0, mcqCorrect = 0, mcqTotal = 0;
 
     const reviews = ex.questions.map((q, idx) => {
       total += q.marks;
@@ -519,10 +535,7 @@
     $("resultContent").innerHTML = `
       <div class="result-hero">
         <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
-          <div class="score-circle">
-            <span>${pct}%</span>
-            <small>${scored}/${total}</small>
-          </div>
+          <div class="score-circle"><span>${pct}%</span><small>${scored}/${total}</small></div>
           <div>
             <span class="chip purple">${ex.blueprint.boardTag}</span>
             <h2 style="font-size:26px; font-weight:900; margin-top:6px;">${ex.blueprint.title}</h2>
@@ -534,20 +547,17 @@
           <button class="btn-secondary focusable" id="backExamHubBtn">← Exam Hub</button>
         </div>
       </div>
-
       <div class="section-heading"><span>Detailed Paper Review (${ex.questions.length} Questions)</span></div>
       ${reviews.map(r => `<div class="review-item ${r.cls}">${r.html}</div>`).join("")}
     `;
 
-    $("retakeExamBtn").addEventListener("click", () => {
-      startExam($("examClassSelect").value, $("examSubjectSelect").value, state.selectedExamType);
-    });
+    $("retakeExamBtn").addEventListener("click", () => startExam($("examClassSelect").value, $("examSubjectSelect").value, state.selectedExamType));
     $("backExamHubBtn").addEventListener("click", () => showView("examHub"));
     state.exam = null;
     showView("examResult");
   }
 
-  // ===== D-PAD REMOTE KEYBOARD NAVIGATION =====
+  // ===== D-PAD REMOTE NAVIGATION =====
   document.addEventListener("keydown", e => {
     if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)) {
       const activeTag = document.activeElement?.tagName;
@@ -564,7 +574,8 @@
       e.preventDefault();
     } else if (e.key === "Escape" || e.key === "Backspace") {
       if (document.activeElement?.tagName === "INPUT") return;
-      if (state.lastNav === "subject") showView("home");
+      if (state.lastNav === "pwVideos") showView("subject");
+      else if (state.lastNav === "subject") showView("home");
     }
   });
 
@@ -599,6 +610,11 @@
   $("heroExamBtn").addEventListener("click", () => openExamHubForSubject(state.activeSubjectId));
   $("heroDoubtBtn").addEventListener("click", () => { initDoubtSession(); showView("doubt"); });
   $("backToHomeBtn").addEventListener("click", () => showView("home"));
+  $("backToChaptersBtn").addEventListener("click", () => showView("subject"));
+  $("pwAskDoubtBtn").addEventListener("click", () => {
+    const ch = state.activeChapter;
+    jumpToDoubtWithPrompt(ch ? `Explain ${ch.title} key formulas and numericals` : "Important formulas");
+  });
   $("subjExamBtn").addEventListener("click", () => openExamHubForSubject(state.activeSubjectId));
   $("subjDoubtBtn").addEventListener("click", () => { initDoubtSession(); showView("doubt"); });
 
@@ -622,7 +638,6 @@
     showView("examHub");
   });
 
-  // Boot
   applyLanguage();
   renderHomeSubjects();
   initDoubtSession();

@@ -4,18 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Saraswati for TV — Classes 6–12 Smart Learning</title>
+  <title>Saraswati for TV — PW Videos Edition (Classes 6–12)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="tv-shell">
-    <!-- TOP HEADER -->
+    <!-- TOP HEADER (Logo intentionally kept as neutral slot until official PW approval) -->
     <header class="tv-header">
       <div class="brand">
-        <div class="brand-logo">S</div>
+        <div class="brand-logo" id="brandLogoBox">S</div>
         <div>
-          <div class="brand-title">Saraswati for TV</div>
-          <div class="brand-sub" id="hdrSub">Classes 6–12 • UPMSP & NCERT • Ad-Free</div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="brand-title">Saraswati for TV</span>
+            <span class="logo-pending-pill">PW Videos Only • Official Logo Pending</span>
+          </div>
+          <div class="brand-sub" id="hdrSub">Classes 6–12 • Free for Students • 10 PW Lectures/Chapter</div>
         </div>
       </div>
 
@@ -47,7 +50,7 @@
       <div class="hero-banner">
         <div>
           <h1 id="heroTitle">Welcome to Saraswati for TV</h1>
-          <p id="heroDesc">Apna subject chunein — har subject mein sirf usi ke poore chapters line-wise dikhenge, bina kisi side clutter ke. Live Doubt Session aur full syllabus Exams (Unit Test se Board tak) ready hain.</p>
+          <p id="heroDesc">Completely free for students. Har subject mein sirf usi ke poore chapters line-wise dikhenge — aur har chapter mein 10 Physics Wallah (PW) ke videos hi aayenge. Official PW logo approval ke baad add hoga.</p>
         </div>
         <div class="hero-actions">
           <button class="btn-white focusable" id="heroExamBtn">📝 Start Full Exam</button>
@@ -57,7 +60,7 @@
 
       <div class="section-heading">
         <span id="subjHeading">Subjects — Class 11</span>
-        <span class="section-sub">Remote D-pad ya Click se subject kholein</span>
+        <span class="section-sub">Har chapter ke liye 10 PW-Only lectures</span>
       </div>
       <div id="subjectGrid" class="subject-grid"></div>
     </section>
@@ -86,6 +89,40 @@
         <span class="section-sub" id="chaptersCount">All chapters loaded</span>
       </div>
       <div id="chapterListFull" class="chapter-list-full"></div>
+    </section>
+
+    <!-- ===== VIEW 2B: PW-ONLY 10 CHAPTER VIDEOS VIEW ===== -->
+    <section id="view-pwVideos" class="view-panel">
+      <div class="subject-only-header">
+        <div>
+          <span class="chip purple">Strict PW-Only Filter • 10 Videos / Chapter</span>
+          <div class="subject-only-title" id="pwVidHeading" style="margin-top:6px;">Physics Wallah Lectures</div>
+          <div class="subject-only-meta" id="pwVidMeta">Sirf Physics Wallah (PW) channels ke videos</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-secondary focusable" id="backToChaptersBtn">← Back to Chapters</button>
+          <button class="btn-primary focusable" id="pwAskDoubtBtn">🤖 Ask Doubt</button>
+        </div>
+      </div>
+
+      <div id="pwPlayerWrap" class="pw-video-player-wrap">
+        <div class="pw-player-empty">
+          <div style="font-size:36px;">▶</div>
+          <strong>Neeche diye gaye 10 PW lectures mein se koi select karein</strong>
+          <span style="font-size:13px; opacity:0.8;">Non-PW channels automatically filtered out</span>
+        </div>
+      </div>
+
+      <div id="pwPlayerActions" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span id="pwNowPlaying" style="font-size:15px; font-weight:700; color:var(--text);">Loading 10 PW lectures...</span>
+        <a id="pwOpenYtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary focusable" style="text-decoration:none; display:none;">↗ Open in YouTube (PW)</a>
+      </div>
+
+      <div class="section-heading">
+        <span>10 Physics Wallah (PW) Lectures for this Chapter</span>
+        <span class="section-sub">Keval PW channels</span>
+      </div>
+      <div id="pwVideosGrid" class="pw-videos-grid"></div>
     </section>
 
     <!-- ===== VIEW 3: DOUBT SESSION (FIXED & ALWAYS WORKS) ===== -->
@@ -147,7 +184,6 @@
       </div>
 
       <div id="examTypeGrid" class="exam-type-grid"></div>
-
       <div id="blueprintCard" class="blueprint-card"></div>
     </section>
 
@@ -185,11 +221,12 @@
     </section>
 
     <footer class="tv-footer">
-      Saraswati for TV (v25) • Free Education for Classes 6–12 • Use Remote D-pad (↑ ↓ ← → / OK) or Click • Created for Ansh Kumar Sinha
+      Saraswati for TV (v26 • PW Videos Only Edition) • Official Partner Logo slot pending PW approval • Free for Students • Created for Ansh Kumar Sinha
     </footer>
   </div>
 
   <script src="api-config.js"></script>
+  <script src="pw-video-config.js"></script>
   <script src="syllabus-data.js"></script>
   <script src="exam-patterns.js"></script>
   <script src="exam-questions.js"></script>
